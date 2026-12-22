@@ -1492,6 +1492,42 @@
     header.classList.toggle('is-logo-away', gone);
   }
   window.addEventListener('scroll', updateBrand, { passive: true });
+
+  /* ----- district carousels (phones): the row loops, so swiping past the last card arrives at the first -----
+     A copy of the set sits before and after the real cards. When the row is scrolled into a copy it is moved back by
+     exactly one set width, which lands on the identical card, so the jump is not seen. The copies are hidden from
+     assistive technology and from the keyboard; on wider screens they are removed. */
+  const loopQuery = window.matchMedia('(max-width: 767px)');
+  function loopSetWidth(ul) { const real = $$(':scope > li:not(.is-clone)', ul); const after = $(':scope > li.is-clone.is-after', ul); return real.length && after ? after.offsetLeft - real[0].offsetLeft : 0; }
+  function loopOn(ul) {
+    if (ul.dataset.loop) return;
+    const real = Array.from(ul.children);
+    if (real.length < 2) return;
+    const copy = (cls) => real.map((li) => { const c = li.cloneNode(true); c.classList.add('is-clone', cls); c.setAttribute('aria-hidden', 'true'); c.inert = true; [c].concat($$('[tabindex]', c)).forEach((n) => n.removeAttribute('tabindex')); return c; });
+    ul.prepend.apply(ul, copy('is-before'));
+    ul.append.apply(ul, copy('is-after'));
+    ul.dataset.loop = '1';
+    const snap = ul.style.scrollSnapType;
+    ul.style.scrollSnapType = 'none';            // place the row on the real set without a visible slide
+    ul.scrollLeft = loopSetWidth(ul);
+    ul.style.scrollSnapType = snap;
+    let ticking = false;
+    ul._loopScroll = () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => { ticking = false; const w = loopSetWidth(ul); if (!w) return;
+        if (ul.scrollLeft < w * .5) ul.scrollLeft += w; else if (ul.scrollLeft >= w * 1.5) ul.scrollLeft -= w; });
+    };
+    ul.addEventListener('scroll', ul._loopScroll, { passive: true });
+  }
+  function loopOff(ul) {
+    if (!ul.dataset.loop) return;
+    $$(':scope > li.is-clone', ul).forEach((n) => n.remove());
+    ul.removeEventListener('scroll', ul._loopScroll);
+    delete ul.dataset.loop; ul.scrollLeft = 0;
+  }
+  function syncLoops() { $$('.district-cards, .district-pictures', main).forEach((ul) => (loopQuery.matches ? loopOn(ul) : loopOff(ul))); }
+  window.addEventListener('ssdc:rendered', syncLoops);
+  loopQuery.addEventListener('change', syncLoops);
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-jump]');
     const t = b && document.getElementById(b.dataset.jump);

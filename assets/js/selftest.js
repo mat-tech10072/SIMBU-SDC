@@ -470,9 +470,21 @@
         const oneRow = (ul) => Array.from(ul.children).every((li) => Math.abs(li.getBoundingClientRect().top - ul.children[0].getBoundingClientRect().top) < 2);
         check('Districts', p + ': on phones every card row and the picture row is a single line that scrolls sideways, and the page itself does not', rows.length === 7 && rows.every((ul) => oneRow(ul) && ul.scrollWidth > ul.clientWidth + 10) && document.documentElement.scrollWidth <= innerWidth + 1, rows.map((ul) => ul.clientWidth + '/' + ul.scrollWidth).join(' '));
         const cds = $$('#main .district-card');
+        // looping: copies before and after the real set, hidden from assistive technology and the keyboard; scrolling past either end wraps
+        const lp = rows[0];
+        const clones = $$(':scope > li.is-clone', lp), real = $$(':scope > li:not(.is-clone)', lp);
+        check('Districts', p + ': on phones each row loops: a hidden, inert copy of the set sits before and after the real cards', rows.every((ul) => ul.dataset.loop === '1' && $$(':scope > li.is-clone', ul).length === 2 * $$(':scope > li:not(.is-clone)', ul).length && $$(':scope > li.is-clone', ul).every((c) => c.getAttribute('aria-hidden') === 'true' && c.inert && !c.querySelector('[tabindex]') && !c.hasAttribute('tabindex'))), clones.length + ' copies of ' + real.length);
+        const setW = clones.find((c) => c.classList.contains('is-after')).offsetLeft - real[0].offsetLeft;
+        lp.style.scrollSnapType = 'none';
+        lp.scrollLeft = setW * 1.8; await sleep(140);
+        const wrappedFwd = lp.scrollLeft < setW * 1.5;
+        lp.scrollLeft = setW * .2; await sleep(140);
+        const wrappedBack = lp.scrollLeft >= setW * .5;
+        lp.style.scrollSnapType = '';
+        check('Districts', p + ': on phones scrolling past the last card arrives at the first, and back past the first arrives at the last', wrappedFwd && wrappedBack, 'forward ' + wrappedFwd + ', back ' + wrappedBack + ', set ' + setW);
         check('Districts', p + ': on phones cards keep the wide 7:4 shape and no card text is cut off', cds.every((c) => Math.abs(c.getBoundingClientRect().width / c.getBoundingClientRect().height - 1.75) < .03 && c.scrollHeight <= c.clientHeight + 1), cds.map((c) => (c.getBoundingClientRect().width / c.getBoundingClientRect().height).toFixed(2)).join(' '));
       }
-      check('Districts', p + ': every section has at least three placeholder cards, each with a title and a description that is in the page for assistive technology', secs.every((s) => { const cs = Array.from(s.querySelectorAll('.district-card')); return cs.length >= 3 && cs.every((c) => c.querySelector('h3').textContent.trim() && c.querySelector('.district-card-detail').textContent.trim() && c.tabIndex === 0); }), secs.map((s) => s.querySelectorAll('.district-card').length).join(' '));
+      check('Districts', p + ': every section has at least three placeholder cards, each with a title and a description that is in the page for assistive technology', secs.every((s) => { const cs = Array.from(s.querySelectorAll('.district-card:not(.is-clone)')); return cs.length >= 3 && cs.every((c) => c.querySelector('h3').textContent.trim() && c.querySelector('.district-card-detail').textContent.trim() && c.tabIndex === 0); }), secs.map((s) => s.querySelectorAll('.district-card:not(.is-clone)').length).join(' '));
       check('Districts', p + ': "On this page" lists the six sections in order, with targets that exist and rows at least 44px tall', jumps.length === 6 && jumps.every((b, i) => document.getElementById(b.dataset.jump) === secs[i].querySelector('h2') && b.getBoundingClientRect().height >= 44), jumps.map((b) => b.dataset.jump).join(' '));
       check('Districts', p + ': breadcrumb back to Why Invest in Simbu and links to the other five districts', !!$('.crumbs a[href="#/invest-partner/why-simbu"]') && dps.filter((o) => o !== p).every((o) => $('#main a[href="#' + o + '"]')), '');
     }
