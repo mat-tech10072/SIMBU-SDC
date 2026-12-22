@@ -266,6 +266,7 @@
     check('Search', 'opening search over the home hero keeps the header transparent (no blur bar)', !hdr.classList.contains('is-solid') && getComputedStyle(hdr, '::before').opacity === '0', getComputedStyle(hdr, '::before').opacity);
     check('Search', 'search line has no icon, only the “Search…” placeholder', !$('svg', panel) && input.placeholder === 'Search…' && $('#menu-search-input').placeholder === 'Search…' && !$('#site-menu svg.search-icon'), input.placeholder);
     check('Search', 'focus moves to the search input', document.activeElement === input, '');
+    await sleep(420);   // phones slide the search in over .34s; measure its resting place
     const r = panel.getBoundingClientRect(), h = $('.site-header').getBoundingClientRect();
     check('Search', 'search line sits below the header bar', r.top >= h.bottom - 1, Math.round(r.top) + ' vs ' + Math.round(h.bottom));
     type('sirox');

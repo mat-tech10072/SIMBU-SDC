@@ -54,6 +54,7 @@
   const sectorPath = (s) => (s.stage === 'prospective' ? '/sectors-projects/sectors/' + s.slug : '/sectors-projects/sectors');
   const SECTOR_PATHS = () => Q.sectors().filter((s) => s.stage === 'prospective').map(sectorPath);
   const SECTOR_ART = { agribusiness: 'ridges', infrastructure: 'grid', tourism: 'rings', energy: 'energy' };
+  const SECTOR_HERO = { energy: { src: 'assets/sirox-hero.jpg', w: 736, h: 538, pos: 'center 45%' }, agribusiness: { src: 'assets/agribusiness-hero.jpg', w: 736, h: 736 }, infrastructure: { src: 'assets/infrastructure-hero.jpg', w: 735, h: 544, pos: 'center 38%' }, tourism: { src: 'assets/tourism-hero.jpg', w: 736, h: 1104, pos: 'center 74%', credit: 'Photograph: © Nondiyei Photography. Permission to be confirmed.' } };   // owner-supplied sector hero photographs
 
   /* ---------- route registry: navigation, footer, search and sitemap all derive from this ---------- */
   function navTree() {
@@ -151,8 +152,23 @@
     return svgs[kind] || svgs.ridges;
   }
 
-  function photo(cls, alt, pos) {
-    return '<img class="' + cls + '" src="assets/nera-fall.jpeg" alt="' + esc(alt || '') + '" width="1600" height="1000" loading="lazy" decoding="async"' + (pos ? ' style="object-position:' + pos + '"' : '') + '>';
+  // Owner-supplied hero photographs per company (22 Dec). Licence and credit to be confirmed before any publication.
+  const COMPANY_HERO = { 'sirox-energy': { src: 'assets/sirox-hero.jpg', w: 736, h: 538 } };
+  const PROJECT_HERO = { src: 'assets/projects-hero.jpg', w: 736, h: 414 };   // project pipeline and project pages
+  // Owner direction (22 Dec): every hero has a photograph. A page without its own image reuses its section's image
+  // (matched on the first breadcrumb); About pages reuse the Nera Fall photograph; anything else uses the sitemap image.
+  const SECTION_HERO = {
+    'About SSDC': null,
+    'Our Companies': { src: 'assets/companies-hero-2.jpg', w: 736, h: 491, pos: 'center 62%' },
+    'Sectors and Projects': Object.assign({ pos: 'center 50%' }, PROJECT_HERO),
+    'Invest and Partner': { src: 'assets/investor-hero.jpg', w: 736, h: 920, zoom: 1.12, pos: 'center 47%' },
+    'News and Media': { src: 'assets/news-hero.jpg', w: 736, h: 552, pos: 'center 50%' },
+    'Reports and Resources': { src: 'assets/resources-hero.jpg', w: 736, h: 736, pos: 'center 86%' },
+    'Contact': { src: 'assets/contact-hero.jpg', w: 736, h: 441, pos: 'center 60%' }
+  };
+  const FALLBACK_HERO = { src: 'assets/sitemap-hero.jpg', w: 735, h: 490, pos: 'center 55%' };
+  function photo(cls, alt, pos, img) {
+    return '<img class="' + cls + '" src="' + (img ? img.src : 'assets/nera-fall.jpeg') + '" alt="' + esc(alt || '') + '" width="' + (img ? img.w : 1600) + '" height="' + (img ? img.h : 1000) + '" loading="lazy" decoding="async"' + (pos ? ' style="object-position:' + pos + (img && img.zoom ? ';transform:scale(' + img.zoom + ')' : '') + '"' : '') + '>';
   }
 
   /* ---------- shared components ---------- */
@@ -169,10 +185,15 @@
   }
 
   function masthead(o) {
+    if (o.art !== 'photo') {
+      const first = o.crumbs && o.crumbs[0] ? o.crumbs[0].label : '';
+      const im = first in SECTION_HERO ? SECTION_HERO[first] : FALLBACK_HERO;
+      o = Object.assign({}, o, { art: 'photo', img: im || undefined, pos: im ? im.pos : 'center 40%' });
+    }
     // Owner direction (22 Dec): one undivided hero. The side art panel (text one side, artwork the other) is no longer
     // rendered; a full background image will be introduced later. Photo mastheads already are a single hero.
     const media = o.art === 'photo'
-      ? '<div class="masthead-media">' + photo('masthead-img', '', o.pos || 'center 40%') + '</div>'
+      ? '<div class="masthead-media">' + photo('masthead-img', '', o.pos || 'center 40%', o.img) + '</div>'
       : '';
     return '<header class="masthead' + (o.art === 'photo' ? ' has-media' : '') + (o.art === 'photo' ? ' is-photo' : '') + '" data-hero>' +
       '<div class="masthead-inner">' + crumbs(o.crumbs) +
@@ -182,6 +203,7 @@
       (o.lead ? '<p class="masthead-lead">' + o.lead + '</p>' : '') +
       (o.meta ? '<div class="masthead-meta">' + o.meta + '</div>' : '') +
       (o.actions ? '<div class="actions">' + o.actions + '</div>' : '') +
+      (o.img && o.img.credit ? '<p class="masthead-credit">' + esc(o.img.credit) + '</p>' : '') +
       '</div></div>' + media + '</header>';
   }
 
@@ -477,7 +499,7 @@
     const focus = sectors.filter((s) => s.stage === 'focus');
     const prospective = sectors.filter((s) => s.stage === 'prospective');
     const companiesBlock = cos.length === 1
-      ? '<div class="feature-company"><div class="feature-company-art">' + art('lines') + '</div><div class="feature-company-copy">' +
+      ? '<div class="feature-company"><div class="feature-company-art">' + (COMPANY_HERO[cos[0].id] ? photo('feature-company-img', '', 'center 50%', COMPANY_HERO[cos[0].id]) : art('lines')) + '</div><div class="feature-company-copy">' +
         '<p class="eyebrow">First subsidiary · ' + esc(cos[0].sectorSlugs.map((s) => (Q.sector(s) || {}).title).join(', ')) + '</p>' +
         '<h3>' + esc(cos[0].displayName) + '</h3><p>' + esc(cos[0].shortSummary) + '</p>' +
         '<div class="actions">' + btn('Company overview', companyPath(cos[0]), 'solid') + textLink('Services and projects', companyPath(cos[0], 'services-projects')) + '</div></div></div>'
@@ -517,7 +539,7 @@
         section(
           head({ eyebrow: 'Sectors and projects', title: 'Energy first. <em>Room to widen.</em>', split: true, intro: 'Energy is the group’s first focus. Other sectors named in the business plan are shown as prospective until approved.' }) +
           '<div class="sector-band">' +
-          focus.map((s) => '<a class="sector-feature" href="' + href('/sectors-projects/sectors') + '"><div class="sector-feature-art">' + art('energy') + '</div><div><p class="eyebrow">' + tag('Focus', 'green') + '</p><h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p></div></a>').join('') +
+          focus.map((s) => '<a class="sector-feature" href="' + href('/sectors-projects/sectors') + '"><div class="sector-feature-art">' + photo('sector-feature-img', '', 'center 50%', PROJECT_HERO) + '</div><div><p class="eyebrow">' + tag('Focus', 'green') + '</p><h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p></div></a>').join('') +
           '<ul class="sector-mini">' + prospective.map((s) => '<li><a href="' + href(sectorPath(s)) + '"><span class="sector-mini-title">' + esc(s.title) + '</span><span class="sector-mini-end">' + tag('Prospective') + arrow + '</span></a></li>').join('') + '</ul></div>' +
           '<div class="pipeline-strip"><p><strong>Project pipeline.</strong> ' + (projects.length ? projects.length + ' project' + (projects.length === 1 ? '' : 's') + ' shown in this preview mode.' : 'No projects have been published yet.') + '</p>' +
           '<div class="actions">' + textLink('Sectors of focus', '/sectors-projects/sectors') + textLink('Project pipeline', '/sectors-projects/pipeline') + '</div></div>'
@@ -551,7 +573,7 @@
     const kids = cat.children.filter((k) => k.path !== cat.path);
     return {
       title: cat.label, section: id,
-      html: masthead({ eyebrow: o.eyebrow || 'Overview', title: esc(cat.label), lead: o.lead, crumbs: [{ label: cat.label }], art: o.art, pos: o.pos }) +
+      html: masthead({ eyebrow: o.eyebrow || 'Overview', title: esc(cat.label), lead: o.lead, crumbs: [{ label: cat.label }], art: o.art, pos: o.pos, img: o.img }) +
         section((o.before || '') + head({ eyebrow: 'In this section', title: o.listTitle || 'Explore ' + esc(cat.label) }) + indexList(kids)) + (o.after || '')
     };
   }
@@ -643,7 +665,7 @@
     const one = cos.length === 1;
     return {
       title: 'Our Companies', section: 'companies',
-      html: masthead({ eyebrow: 'Our Companies', title: 'Group overview', lead: 'SSDC manages provincial business interests through subsidiary companies. Each one appears here automatically once it is approved.', crumbs: [{ label: 'Our Companies' }], art: 'lines' }) +
+      html: masthead({ eyebrow: 'Our Companies', title: 'Group overview', lead: 'SSDC manages provincial business interests through subsidiary companies. Each one appears here automatically once it is approved.', crumbs: [{ label: 'Our Companies' }], art: 'photo', img: { src: 'assets/companies-hero-2.jpg', w: 736, h: 491 }, pos: 'center 62%' }) +
         section('<div class="split"><div>' + head({ eyebrow: 'Group structure', title: 'How the group is organised.', intro: 'SSDC is the parent company. Subsidiaries carry out business in their sectors and report to SSDC.' }) + '</div><div>' + groupTree({ uniform: true }) + '</div></div>', 'section-pale') +
         section(head({ eyebrow: 'Subsidiary directory', title: one ? 'Our first subsidiary.' : 'Subsidiary directory', split: true, intro: cos.length + ' compan' + (cos.length === 1 ? 'y' : 'ies') + ' in the group.' }) +
           (one
@@ -661,7 +683,7 @@
     const crumbList = [{ label: 'Our Companies', path: '/companies' }].concat(key ? [{ label: c.displayName, path: companyPath(c) }, { label: label }] : [{ label: c.displayName }]);
     return {
       title: (key ? label + ' — ' : '') + c.displayName, section: 'companies',
-      html: masthead({ eyebrow: 'Subsidiary' + (key ? ' · ' + label : ''), title: esc(title), lead: esc(c.shortSummary), crumbs: crumbList, art: 'lines', meta: c.visibility === 'test' ? tag('Fictional test fixture', 'ochre') : '' }) +
+      html: masthead({ eyebrow: 'Subsidiary' + (key ? ' · ' + label : ''), title: esc(title), lead: esc(c.shortSummary), crumbs: crumbList, art: COMPANY_HERO[c.id] ? 'photo' : 'lines', img: COMPANY_HERO[c.id], pos: 'center 45%', meta: c.visibility === 'test' ? tag('Fictional test fixture', 'ochre') : '' }) +
         companySubnav(c, key) + body
     };
   }
@@ -731,7 +753,7 @@
     const projects = Q.sectorProjects(s.id);
     return {
       title: s.title + ' (Prospective Sector)', section: 'sectors',
-      html: masthead({ eyebrow: 'Prospective sector', title: esc(s.title) + '.', lead: esc(s.summary), crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Sectors of Focus', path: '/sectors-projects/sectors' }, { label: s.title }], art: SECTOR_ART[s.id] || 'ridges', meta: tag('Prospective') }) +
+      html: masthead({ eyebrow: 'Prospective sector', title: esc(s.title) + '.', lead: esc(s.summary), crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Sectors of Focus', path: '/sectors-projects/sectors' }, { label: s.title }], art: SECTOR_HERO[s.id] ? 'photo' : (SECTOR_ART[s.id] || 'ridges'), img: SECTOR_HERO[s.id], pos: (SECTOR_HERO[s.id] && SECTOR_HERO[s.id].pos) || 'center 42%', meta: tag('Prospective') }) +
         section('<div class="split"><div>' + head({ eyebrow: 'Status', title: 'Identified, <em>not yet active.</em>' }) + '</div><div class="prose"><p class="lead">' + esc(s.detail) + '</p>' +
           factList([
             ['Stage', tag('Prospective')],
@@ -756,7 +778,7 @@
     const projects = Q.projects();
     return {
       title: 'Project Pipeline', section: 'sectors',
-      html: masthead({ eyebrow: 'Sectors and Projects', title: 'Project pipeline', lead: 'Projects by sector, company and status. Only approved projects are listed.', crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Project Pipeline' }], art: 'grid' }) +
+      html: masthead({ eyebrow: 'Sectors and Projects', title: 'Project pipeline', lead: 'Projects by sector, company and status. Only approved projects are listed.', crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Project Pipeline' }], art: 'photo', img: PROJECT_HERO, pos: 'center 50%' }) +
         section(
           (projects.length
             ? (MODE.demo ? demoNote('The project below is fictional and shown only in preview fixture mode. It is excluded from normal counts.') : '') +
@@ -780,7 +802,7 @@
     const related = Q.projects().filter((x) => x.id !== p.id && x.sectorId === p.sectorId);
     return {
       title: p.title, section: 'sectors',
-      html: masthead({ eyebrow: 'Project', title: esc(p.title), lead: esc(p.summary), crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Project Pipeline', path: '/sectors-projects/pipeline' }, { label: p.title }], art: 'grid', meta: tag(p.status, statusTone(p.status)) + (s ? tag(s.title) : '') }) +
+      html: masthead({ eyebrow: 'Project', title: esc(p.title), lead: esc(p.summary), crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Project Pipeline', path: '/sectors-projects/pipeline' }, { label: p.title }], art: 'photo', img: PROJECT_HERO, pos: 'center 50%', meta: tag(p.status, statusTone(p.status)) + (s ? tag(s.title) : '') }) +
         section((p.visibility === 'demo' ? demoNote('This project is fictional. It demonstrates the project detail template and is excluded from the public directory and counts.') : '') +
           '<div class="split"><div>' + head({ eyebrow: 'Overview', title: 'Objective.' }) + '</div><div class="prose"><p class="lead">' + esc(p.objective) + '</p>' +
           factList([['Status', tag(p.status, statusTone(p.status))], ['Sector', s ? esc(s.title) : '—'], ['Responsible company', c ? '<a href="' + href(companyPath(c)) + '">' + esc(c.displayName) + '</a>' : 'Not applicable (demonstration)'], ['Location', p.location ? esc(p.location) : pending('Shown only once verified.')]]) + '</div></div>') +
@@ -819,7 +841,7 @@
 
   P.enquiry = () => ({
     title: 'Investor Enquiry', section: 'invest',
-    html: masthead({ eyebrow: 'Invest and Partner', title: 'Investor enquiry', lead: 'Tell us about your interest. In this preview the form checks your entries but sends nothing.', crumbs: [{ label: 'Invest and Partner', path: '/invest-partner' }, { label: 'Investor Enquiry' }] }) +
+    html: masthead({ eyebrow: 'Invest and Partner', title: 'Investor enquiry', lead: 'Tell us about your interest. In this preview the form checks your entries but sends nothing.', crumbs: [{ label: 'Invest and Partner', path: '/invest-partner' }, { label: 'Investor Enquiry' }], art: 'photo', img: { src: 'assets/investor-hero.jpg', w: 736, h: 920, zoom: 1.12 }, pos: 'center 47%' }) +
       section('<div class="split split-form"><div>' + head({ eyebrow: 'Before you start', title: 'What happens next.' }) + '<p>Once enquiries open, SSDC will review each enquiry and respond to those that match its priorities.</p>' + pending('Enquiry handling and response times are awaiting confirmation. Sending is deferred until a backend is authorised.', 'Integration deferred') + textLink('Frequently asked questions', '/invest-partner/faq') + '</div><div>' + formHTML('enquiry') + '</div></div>'),
     after: bindForms
   });
@@ -832,7 +854,7 @@
   });
 
   /* ----- News and media ----- */
-  P.newsHome = () => categoryPage('news', { lead: 'News, media releases, photography and resources for journalists. Only approved material is published.', art: 'lines' });
+  P.newsHome = () => categoryPage('news', { lead: 'News, media releases, photography and resources for journalists. Only approved material is published.', art: 'photo', img: { src: 'assets/news-hero.jpg', w: 736, h: 552 }, pos: 'center 50%' });
 
   function newsListing(kind, title, crumb) {
     const items = Q.news(kind);
@@ -897,7 +919,7 @@
   });
 
   /* ----- Reports and resources ----- */
-  P.resourcesHome = () => categoryPage('resources', { lead: 'Reports, policies, tenders and downloads. Documents appear only once approved for public release.', art: 'grid' });
+  P.resourcesHome = () => categoryPage('resources', { lead: 'Reports, policies, tenders and downloads. Documents appear only once approved for public release.', art: 'photo', img: { src: 'assets/resources-hero.jpg', w: 736, h: 736 }, pos: 'center 86%' });
 
   function resourcePage(id) {
     const cat = D.resourceCategories.find((r) => r.id === id);
@@ -922,7 +944,7 @@
   /* ----- Contact ----- */
   P.contact = () => ({
     title: 'Contact Us', section: 'contact',
-    html: masthead({ eyebrow: 'Contact', title: 'Contact us', lead: 'How to reach SSDC. Contact details will be published once verified.', crumbs: [{ label: 'Contact' }], art: 'ridges' }) +
+    html: masthead({ eyebrow: 'Contact', title: 'Contact us', lead: 'How to reach SSDC. Contact details will be published once verified.', crumbs: [{ label: 'Contact' }], art: 'photo', img: { src: 'assets/contact-hero.jpg', w: 736, h: 441 }, pos: 'center 60%' }) +
       section('<div class="split split-form"><div>' + head({ eyebrow: 'Contact channels', title: 'Get in touch.' }) +
         factList([['Office address', pending('Awaiting verification.')], ['Telephone', pending('Awaiting verification.')], ['Email', pending('Awaiting verification.')], ['Postal address', pending('Awaiting verification.')]]) +
         '<div class="map-placeholder" role="img" aria-label="Map unavailable until the office location is verified"><span>Map unavailable</span><p>A map will be added once the office location is verified and a map service is authorised.</p></div>' +
@@ -950,7 +972,7 @@
   function draftPage(title, crumb, sections) {
     return {
       title: crumb, section: null,
-      html: masthead({ eyebrow: 'Draft for approval', title: esc(title), lead: 'This page contains draft copy awaiting approval. It is not an established policy and makes no claim of compliance or certification.', crumbs: [{ label: crumb }] }) +
+      html: masthead({ eyebrow: 'Draft for approval', title: esc(title), lead: 'This page contains draft copy awaiting approval. It is not an established policy and makes no claim of compliance or certification.', crumbs: [{ label: crumb }], art: 'photo', img: { src: 'assets/legal-hero.jpg', w: 736, h: 552 }, pos: 'center 55%' }) +
         section('<div class="prose prose-wide">' + sections.map((s) => '<h2 class="h3">' + esc(s[0]) + '</h2><p>' + esc(s[1]) + '</p>').join('') + '</div>')
     };
   }
@@ -978,7 +1000,7 @@
     const list = (items) => '<ul>' + items.map((it) => '<li><a href="' + href(it.path) + '">' + esc(it.label) + '</a>' + (it.children ? list(it.children.filter((k) => k.path !== it.path)) : '') + '</li>').join('') + '</ul>';
     return {
       title: 'Sitemap', section: null,
-      html: masthead({ eyebrow: 'Website', title: 'Sitemap', lead: 'Every page on the SSDC website, generated from the route registry.', crumbs: [{ label: 'Sitemap' }] }) +
+      html: masthead({ eyebrow: 'Website', title: 'Sitemap', lead: 'Every page on the SSDC website, generated from the route registry.', crumbs: [{ label: 'Sitemap' }], art: 'photo', img: { src: 'assets/sitemap-hero.jpg', w: 735, h: 490 }, pos: 'center 55%' }) +
         section('<div class="sitemap"><div><h2 class="h3"><a href="' + href('/') + '">Home</a></h2></div>' +
           tree.map((c) => '<div><h2 class="h3"><a href="' + href(c.path) + '">' + esc(c.label) + '</a></h2>' + list(c.children.filter((k) => k.path !== c.path)) + '</div>').join('') +
           '<div><h2 class="h3">Website information</h2>' + list(UTILITY) + '</div></div>')

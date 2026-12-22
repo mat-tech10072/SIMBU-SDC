@@ -280,6 +280,7 @@ html.menu-open { overflow: hidden; }
 .masthead.is-photo .masthead-media { position: absolute; inset: 0; z-index: -1; }
 .masthead.is-photo .masthead-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 17, 12, .88), rgba(3, 17, 12, .55) 55%, rgba(3, 17, 12, .25)); }
 .masthead-img { width: 100%; height: 100%; object-fit: cover; }
+.masthead-credit { margin: 22px 0 0; font: 400 .6875rem/1.5 var(--mono); color: rgba(255, 255, 255, .82); }
 
 .crumbs { margin-bottom: clamp(22px, 3vw, 38px); }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; font: 400 .75rem/1.4 var(--mono); letter-spacing: .03em; }
@@ -396,6 +397,8 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
 .feature-company { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: 14px; overflow: hidden; background: var(--forest-900); color: #fff; }
 .feature-company-art { min-height: 360px; }
 .feature-company-art svg { width: 100%; height: 100%; }
+.feature-company-art { position: relative; }
+.feature-company-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .feature-company-copy { padding: clamp(28px, 4vw, 64px); align-self: center; }
 .feature-company-copy h3 { font-size: var(--fs-h2); line-height: 1.08; letter-spacing: -.03em; }
 .feature-company-copy p { color: rgba(255, 255, 255, .86); }
@@ -418,6 +421,8 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
 .sector-feature:hover h3 { text-decoration: underline; }
 .sector-feature-art { aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; }
 .sector-feature-art svg { width: 100%; height: 100%; }
+.sector-feature-art { position: relative; }
+.sector-feature-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sector-feature h3 { font-size: var(--fs-h2); line-height: 1.05; margin-bottom: 10px; }
 .sector-feature p { margin: 0; color: var(--muted); }
 .sector-feature .eyebrow { margin-bottom: 12px; }
@@ -866,6 +871,8 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
      (invisible and inert), so closing can ease out too; the hidden attribute still flips at once for assistive tech. */
   .header-search { animation: none; opacity: 1; visibility: visible; transition: opacity .34s ease, transform .34s var(--ease), visibility 0s; }
   .header-search[hidden] { display: block !important; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -10px); transition: opacity .24s ease, transform .24s ease, visibility 0s .24s; }
+  /* photo heroes on phones: the text spans the full width, so the shade is even across the picture (not left-weighted) */
+  .masthead.is-photo .masthead-media::after { background: linear-gradient(180deg, rgba(3, 17, 12, .8), rgba(3, 17, 12, .62)); }
   /* home hero description: slightly smaller again */
   .hero-lead { font-size: .875rem; line-height: 1.65; }
 }
