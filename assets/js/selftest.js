@@ -459,6 +459,15 @@
     const dLinks = $$('#main .district-list a');
     check('Districts', 'Why Invest in Simbu links every district to its page, each with an arrow', dLinks.length === 6 && dLinks.every((a, i) => a.getAttribute('href') === '#' + dps[i] && !!a.querySelector('svg.arrow')), dLinks.map((a) => a.getAttribute('href')).join(' '));
     check('Districts', 'district links are at least 44px tall', dLinks.every((a) => a.getBoundingClientRect().height >= 44), dLinks.map((a) => Math.round(a.getBoundingClientRect().height)).join(' '));
+    await go('/sitemap');
+    const smLinks = new Set($$('#main .sitemap a').map((a) => a.getAttribute('href')));
+    const smWant = A.STATIC_PATHS.concat(A.SECTOR_PATHS(), dps);
+    A.Q.companies().forEach((c) => A.COMPANY_PAGES.forEach((k) => smWant.push(A.companyPath(c, k.key))));
+    const smMissing = smWant.filter((p) => !smLinks.has('#' + p));
+    check('Sitemap', 'lists every standing page, including the six district pages', smMissing.length === 0, smMissing.join(' ') || smLinks.size + ' links');
+    const smWhy = $$('#main .sitemap a').find((a) => a.getAttribute('href') === '#/invest-partner/why-simbu');
+    const smKids = smWhy ? $$(':scope > ul a', smWhy.parentNode).map((a) => a.getAttribute('href')) : [];
+    check('Sitemap', 'the six districts sit under Why Invest in Simbu, in order', smKids.length === 6 && smKids.every((h, i) => h === '#' + dps[i]), smKids.join(' '));
     for (const p of dps) {
       const d = await go(p);
       const secs = $$('#main section.district-section');
