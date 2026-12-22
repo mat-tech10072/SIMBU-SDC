@@ -329,7 +329,7 @@ html.search-open .masthead .crumbs { visibility: hidden; }
 .split .section-head { margin-bottom: 0; }
 .split-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
 .split-media.is-reversed > :first-child { order: 2; }
-.split-media-img { position: relative; min-height: 380px; border-radius: 14px; overflow: hidden; background: var(--surface-alt); }
+.split-media-img { position: relative; min-height: 380px; border-radius: 0; overflow: hidden; background: var(--surface-alt); }
 .split-media-img img, .split-media-img svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .split-form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 
@@ -396,6 +396,7 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
 .card:hover, .card:focus-within { border-color: var(--navy); }
 .card-media { aspect-ratio: 3 / 2; background: var(--surface-alt); }
 .card-media svg { width: 100%; height: 100%; }
+.card:has(.card-media) { border-radius: 0; }   /* a card that carries a picture is square, so the picture has no rounded corners */
 .card-body { display: flex; flex-direction: column; gap: 10px; padding: clamp(20px, 2vw, 28px); }
 .card-body p { margin: 0; color: var(--muted); }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -549,7 +550,7 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
 
 /* gallery & lightbox */
 .gallery { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 24px; }
-.gallery-item { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--surface-alt); }
+.gallery-item { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--surface-alt); }
 .gallery-item img, .gallery-art, .gallery-art svg { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
 .gallery-item:hover img, .gallery-item:hover .gallery-art { transform: scale(1.03); }
 .gallery-caption { margin: 10px 0 0; font-size: .875rem; color: var(--muted); }
