@@ -1332,7 +1332,7 @@
   function renderFooter() {
     const tree = navTree();
     footer.innerHTML = '<div class="container">' +
-      '<div class="footer-top"><div class="footer-brand"><a class="brand brand-footer" href="' + href('/') + '" aria-label="SSDC home"><span class="brand-word">SSDC</span></a><p>' + esc(D.org.displayName) + '. ' + esc(D.org.statement) + '</p></div>' +
+      '<div class="footer-top"><div class="footer-brand"><a class="brand brand-footer" href="' + href('/') + '" aria-label="SSDC home"><img class="brand-mark" src="assets/ssdc-logo.png" alt="" width="240" height="264" decoding="async"></a><p>' + esc(D.org.displayName) + '. ' + esc(D.org.statement) + '</p></div>' +
       '</div>' +
       // On phones each group collapses behind its own toggle (the toggle is display:none from 768px, where every list shows);
       // the category name stays a link to its overview page, separate from the toggle.
@@ -1423,6 +1423,17 @@
   }
   // scroll events already fire at most once per frame; the check is one layout read
   window.addEventListener('scroll', updateHeader, { passive: true });
+  /* The logo is not pinned: it travels up with the page as it scrolls, while the controls stay in place. */
+  const brandEl = $('.brand', header);
+  function updateBrand() {
+    const y = Math.max(0, window.scrollY);
+    const gone = y > 200;   // fully off screen: stop moving it, take it out of the tab order
+    brandEl.style.transform = 'translateY(' + (-Math.min(y, 200)) + 'px)';
+    brandEl.style.visibility = gone ? 'hidden' : '';
+    header.classList.toggle('is-logo-away', gone);
+  }
+  window.addEventListener('scroll', updateBrand, { passive: true });
+  updateBrand();
   // the header slides when the ribbon hides or returns: re-check the hero edge once it settles
   header.addEventListener('transitionend', (e) => { if (e.target === header && e.propertyName === 'top') updateHeader(); });
 
