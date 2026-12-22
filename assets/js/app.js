@@ -1319,9 +1319,10 @@
       // the company name itself is the link to its overview, so the deep list carries the other destinations only (no duplicate link)
       (k.children ? sub(k.children.filter((x) => x.path !== k.path), 1) : '') + '</li>').join('') + '</ul>';
     $('.menu-cats', menu).innerHTML = tree.map((c) => {
-      const open = cat && cat.id === c.id;
+      // every section starts closed, the current one included; it is only marked as current
+      const open = false;
       const id = 'menu-sub-' + c.id;
-      return '<li class="menu-cat' + (open ? ' is-current is-open' : '') + '"><div class="menu-cat-row">' +
+      return '<li class="menu-cat' + (cat && cat.id === c.id ? ' is-current' : '') + '"><div class="menu-cat-row">' +
         '<a class="menu-cat-link" href="' + href(c.path) + '"' + (path === c.path ? ' aria-current="page"' : '') + '>' + esc(c.label) + '</a>' +
         '<button class="menu-toggle" type="button" aria-expanded="' + open + '" aria-controls="' + id + '"><span class="pm" aria-hidden="true"></span><span class="sr-only">' + esc(c.label) + ' pages</span></button></div>' +
         '<div class="menu-sub-wrap" id="' + id + '"' + (open ? '' : ' hidden') + '>' + sub(c.children, 0) + '</div></li>';
@@ -1370,6 +1371,10 @@
     document.documentElement.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
     menuSearch.clear();
+    // back to the initial state: every section closed, scrolled to the top
+    renderMenu(currentPath);
+    menu.scrollTop = 0;
+    $$('.menu-panel, .menu-main, .menu-aside', menu).forEach((el) => { el.scrollTop = 0; });
     if (menuReturn && document.contains(menuReturn) && !navigatedSinceMenu) menuReturn.focus();
     navigatedSinceMenu = false;
   }

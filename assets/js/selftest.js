@@ -183,7 +183,8 @@
     check('Menu', 'focus moves into the menu', menu.contains(document.activeElement), document.activeElement && document.activeElement.className);
     check('Menu', 'seven primary categories', $$('.menu-cat', menu).length === 7, $$('.menu-cat', menu).length);
     const cur = $('.menu-cat.is-current', menu);
-    check('Menu', 'current category expanded and current page marked', cur && $('.menu-toggle', cur).getAttribute('aria-expanded') === 'true' && $('a[aria-current="page"][href="#/about/governance"]', menu), '');
+    const allShut = () => $$('.menu-toggle', menu).every((x) => x.getAttribute('aria-expanded') === 'false') && $$('.menu-sub-wrap', menu).every((w) => w.hidden) && !$('.menu-cat.is-open', menu);
+    check('Menu', 'opens with every section closed; the current category and page are only marked', cur && allShut() && $('a[aria-current="page"][href="#/about/governance"]', menu), '');
     const toggles = $$('.menu-toggle', menu);
     check('Menu', 'category toggles are buttons with aria-controls', toggles.length === 7 && toggles.every((t) => t.tagName === 'BUTTON' && document.getElementById(t.getAttribute('aria-controls'))), toggles.length);
     const t = toggles[3];
@@ -231,10 +232,20 @@
     sd.close();
     await sleep(60);
     check('Menu', 'closing the sign-up dialog returns focus to the menu', menu.open && document.activeElement === mSub, document.activeElement && document.activeElement.className);
-    // close via close button: focus returns to the menu button
+    // close via close button: focus returns to the menu button; the menu goes back to its initial state
+    $$('.menu-toggle', menu).slice(0, 3).forEach((x) => x.click());
+    const mIn = $('#menu-search-input', menu);
+    if (mIn && visible(mIn)) { mIn.value = 'sirox'; mIn.dispatchEvent(new Event('input', { bubbles: true })); }
+    menu.scrollTop = 200;
+    await sleep(60);
+    const dirty = $$('.menu-cat.is-open', menu).length;
     $('.menu-close', menu).click();
     await sleep(260);
     check('Menu', 'close button closes it', !menu.open, '');
+    check('Menu', 'closing resets the menu: sections closed, search cleared, scrolled to the top', dirty === 3 && allShut() && (!mIn || mIn.value === '') && !menu.classList.contains('is-searching') && menu.scrollTop === 0, dirty + ' were open; search="' + (mIn ? mIn.value : '') + '"');
+    btn.click(); await sleep(80);
+    check('Menu', 'reopening shows the initial state again', menu.open && allShut() && menu.scrollTop === 0, '');
+    A.closeMenu(true); await sleep(40);
     check('Menu', 'scroll lock released', !document.documentElement.classList.contains('menu-open'), '');
     check('Menu', 'focus returns to the menu button', document.activeElement === btn, document.activeElement && document.activeElement.className);
     check('Menu', 'menu button reports aria-expanded=false', btn.getAttribute('aria-expanded') === 'false', '');
