@@ -198,7 +198,7 @@
   function indexList(items, opts) {
     opts = opts || {};
     return '<ol class="index-list' + (opts.compact ? ' is-compact' : '') + '">' + items.map((it, i) =>
-      '<li><a href="' + href(it.path) + '"><span class="index-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<li><a href="' + href(it.path) + '"><span class="index-mark is-dot" aria-hidden="true"></span>' +
       '<span class="index-body"><span class="index-title">' + esc(it.label || it.title) + '</span>' +
       (it.summary ? '<span class="index-summary">' + esc(it.summary) + '</span>' : '') + '</span>' +
       (it.meta ? '<span class="index-meta">' + esc(it.meta) + '</span>' : '') + arrow + '</a></li>'
@@ -499,7 +499,7 @@
         section(
           '<div class="split split-mandate"><div>' + head({ eyebrow: 'Our mandate', title: 'Clear purpose.<br><em>Grounded decisions.</em>' }) + '</div>' +
           '<div><p class="lead">SSDC brings provincial business interests together under one accountable corporate group. Its work is guided by four objectives.</p>' +
-          '<ol class="objectives">' + D.org.objectives.map((o, i) => '<li><span class="index-num">' + String(i + 1).padStart(2, '0') + '</span><div><h3>' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></div></li>').join('') + '</ol>' +
+          '<ol class="objectives">' + D.org.objectives.map((o, i) => '<li><span class="index-mark" aria-hidden="true"></span><div><h3>' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></div></li>').join('') + '</ol>' +
           textLink('Who we are', '/about/who-we-are') + '</div></div>', 'section-mandate'
         ) +
 
@@ -574,7 +574,7 @@
         '<div class="vm"><p class="eyebrow">Mission</p><p class="vm-text">To build and manage commercially sound enterprises that support economic growth, effective management, sustainable development and service delivery.</p></div></div>' +
         '<p class="source-note">Proposed wording for review, paraphrased from the business plan summary in the owner brief. Not yet approved.</p>', 'section-pale') +
       section(head({ eyebrow: 'Objectives', title: 'Four objectives guide our work.' }) +
-        '<ol class="objectives objectives-grid">' + D.org.objectives.map((o, i) => '<li><span class="index-num">' + String(i + 1).padStart(2, '0') + '</span><div><h3>' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></div></li>').join('') + '</ol>' +
+        '<ol class="objectives objectives-grid">' + D.org.objectives.map((o, i) => '<li><span class="index-mark" aria-hidden="true"></span><div><h3>' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></div></li>').join('') + '</ol>' +
         '<p class="source-note">' + esc(D.org.objectivesSource) + '</p>') +
       section('<div class="split split-media is-reversed"><div class="split-media-img">' + photo('cover-img', 'Forested cliffs and a waterfall', 'center 60%') + '</div><div>' +
         head({ eyebrow: 'Proposed values', title: 'Principles that shape every decision.', intro: 'Three working principles, proposed for owner review. Open each one to see what it means in practice.' }) +
@@ -812,7 +812,7 @@
     title: 'Partnership Opportunities', section: 'invest',
     html: masthead({ eyebrow: 'Invest and Partner', title: 'Partnership opportunities', lead: 'The ways SSDC intends to work with partners. These are possible channels, not active invitations.', crumbs: [{ label: 'Invest and Partner', path: '/invest-partner' }, { label: 'Partnership Opportunities' }], art: 'rings' }) +
       section(head({ eyebrow: 'Approaches', title: 'Three ways to partner.' }) +
-        '<ol class="partner-list">' + D.partnership.map((p, i) => '<li><span class="index-num">' + String(i + 1).padStart(2, '0') + '</span><div><h3>' + esc(p.title) + '</h3><p>' + esc(p.text) + '</p></div></li>').join('') + '</ol>' +
+        '<ol class="partner-list">' + D.partnership.map((p, i) => '<li><span class="index-mark" aria-hidden="true"></span><div><h3>' + esc(p.title) + '</h3><p>' + esc(p.text) + '</p></div></li>').join('') + '</ol>' +
         '<p class="source-note">' + esc(D.partnershipSource) + '</p>') +
       section('<div class="split"><div>' + head({ eyebrow: 'Current opportunities', title: 'Open invitations.' }) + '</div><div>' + empty({ title: 'No partnership invitations are open', text: 'Formal invitations will be published here once approved.', actions: btn('Register interest', '/invest-partner/enquiry', 'solid') + textLink('Read the FAQ', '/invest-partner/faq') }) + '</div></div>', 'section-pale')
   });
@@ -1064,7 +1064,7 @@
       try {
         tpl.innerHTML = '<div>' + resolve(p).html + '</div>';
         const root = tpl.content.firstChild;
-        $$('.crumbs, form, .prototype-note, .error-summary, .form-done, .index-num, .sr-only, svg', root).forEach((n) => n.remove());
+        $$('.crumbs, form, .prototype-note, .error-summary, .form-done, .index-mark, .sr-only, svg', root).forEach((n) => n.remove());
         // every tag becomes a space so words from neighbouring elements never run together; entities are then decoded
         plain.innerHTML = root.innerHTML.replace(/<[^>]*>/g, ' ');
         pageTextCache[p] = plain.content.textContent.replace(/\s+/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim();
