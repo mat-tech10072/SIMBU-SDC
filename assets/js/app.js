@@ -582,7 +582,7 @@
   P.about = () => categoryPage('about', {
     lead: 'SSDC is a corporate group for Simbu Province. Learn who we are, how we are owned and governed, and who leads the organisation.',
     art: 'rings',
-    after: section('<div class="split split-media"><div class="split-media-img art-frame">' + art('rings') + '</div><div>' + head({ eyebrow: 'How we work', title: 'Listen closely.<br>Work openly.<br><em>Build what lasts.</em>', intro: 'Clarity is the standard: understandable intent, meaningful participation, accountable delivery and careful learning.' }) + textLink('Our values', '/about/who-we-are') + '</div></div>', 'section-pale')
+    after: section('<div class="split split-media"><div class="split-media-img art-frame has-photo">' + photo('art-frame-img', '', 'center 47%', SECTION_HERO['Invest and Partner']) + '</div><div>' + head({ eyebrow: 'How we work', title: 'Listen closely.<br>Work openly.<br><em>Build what lasts.</em>', intro: 'Clarity is the standard: understandable intent, meaningful participation, accountable delivery and careful learning.' }) + textLink('Our values', '/about/who-we-are') + '</div></div>', 'section-pale')
   });
 
   P.whoWeAre = () => ({
