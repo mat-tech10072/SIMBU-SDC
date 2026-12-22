@@ -955,3 +955,9 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
   .site-header:not(.is-logo-away) .header-search { top: calc(100% + 18px); }
   .brand-footer { height: 64px; }
 }
+
+/* ---------- phone landing hero (≤767px): fills the first screen so the body does not show on landing; copy sits a little lower ---------- */
+@media (max-width: 767px) {
+  .hero { min-height: clamp(560px, 100svh, 1000px); }
+  .hero-copy { padding-top: 56px; }
+}
