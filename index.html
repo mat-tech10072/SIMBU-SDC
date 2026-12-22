@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-PG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Simbu Sustainable Development Corporation (SSDC) — frontend UX/UI review prototype. Content awaiting owner approval.">
+<meta name="robots" content="noindex, nofollow">
+<title>SSDC — Simbu Sustainable Development Corporation</title>
+<!-- No approved logo or icon has been supplied; an empty icon avoids inventing one. -->
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/dm-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/ssdc.css?v=20">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="ribbon"><p>Simbu Sustainable Development Corporation</p></div>
+
+<header class="site-header">
+  <a class="brand" href="#/" aria-label="SSDC home"><span class="brand-word">SSDC</span></a>
+  <div class="header-tools">
+    <a class="header-contact" href="#/contact">Contact</a>
+    <button class="icon-btn search-toggle" type="button" data-search-toggle aria-expanded="false" aria-controls="header-search" aria-label="Open search">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    </button>
+    <button class="icon-btn menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="header-search" id="header-search" hidden></div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<p class="sr-only" id="route-announcer" role="status" aria-live="polite"></p>
+
+<dialog class="site-menu" id="site-menu" aria-label="Site menu">
+  <div class="menu-top">
+    <a class="brand" href="#/" aria-label="SSDC home"><span class="brand-word">SSDC</span></a>
+    <button class="menu-close" type="button" aria-label="Close menu"></button>
+  </div>
+  <div class="menu-body">
+    <div class="menu-main">
+      <div class="menu-search-slot"></div>
+      <nav class="menu-nav" aria-label="Main menu"><ul class="menu-cats"></ul></nav>
+    </div>
+    <aside class="menu-aside" aria-label="Group companies, quick links and social media">
+      <p class="eyebrow">Our companies</p>
+      <ul class="menu-companies"></ul>
+      <p class="eyebrow">Quick links</p>
+      <ul class="menu-quick">
+        <li><a href="#/contact">Contact us</a></li>
+        <li><a href="#/invest-partner/enquiry">Investor enquiry</a></li>
+        <li><a href="#/contact/community-feedback">Community feedback</a></li>
+        <li><a href="#/sitemap">Sitemap</a></li>
+      </ul>
+      <div class="menu-connect">
+        <p class="eyebrow">Stay connected</p>
+        <div class="menu-social"></div>
+        <button class="btn btn-outline-light btn-small" type="button" data-menu-subscribe>Email updates</button>
+      </div>
+    </aside>
+  </div>
+  <div class="menu-foot">
+    <ul class="menu-legal">
+      <li><a href="#/privacy">Privacy</a></li>
+      <li><a href="#/terms">Terms of Use and Disclaimer</a></li>
+      <li><a href="#/accessibility">Accessibility</a></li>
+      <li class="menu-legal-phone"><a href="#/sitemap">Sitemap</a></li>
+    </ul>
+    <p>Frontend review prototype. Content awaiting owner approval.</p>
+  </div>
+</dialog>
+
+<dialog class="modal" id="subscribe-dialog" aria-labelledby="subscribe-title">
+  <button class="dialog-close" type="button" aria-label="Close email updates"></button>
+  <div class="dialog-body"></div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <button class="dialog-close" type="button" aria-label="Close image viewer"></button>
+  <div class="lightbox-media"></div>
+  <div class="lightbox-bar">
+    <button class="btn btn-outline-light btn-small" type="button" data-lb="prev">Previous</button>
+    <p><span class="lightbox-count"></span> · <span class="lightbox-caption"></span></p>
+    <button class="btn btn-outline-light btn-small" type="button" data-lb="next">Next</button>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">This review prototype needs JavaScript to show its pages.</p></noscript>
+<script src="assets/js/data.js?v=1"></script>
+<script src="assets/js/app.js?v=12"></script>
+<script>if (/[?&]selftest=1/.test(location.search)) { var s = document.createElement('script'); s.src = 'assets/js/selftest.js?v=10'; document.body.append(s); }</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+UI DEMONSTRATION ONLY
+
+This harmless, self-authored text file exists to demonstrate the download
+workflow in the SSDC frontend review prototype (?preview=demo).
+
+It is not an SSDC document, report, policy or notice, and it must not be
+published. No real documents have been approved for public download.
