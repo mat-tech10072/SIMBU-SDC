@@ -1252,62 +1252,10 @@
       '<p class="search-status" id="' + id + '-status" role="status" aria-live="polite"></p><ul class="search-results" aria-label="Search results"></ul></div></form>';
   }
 
-  /* The header search line has no backing, so its ink follows whatever is behind it:
-     white over photographs and dark sections, dark over light sections. */
-  function searchTone() {
-    if (searchPanel.hidden) return;
-    const r = headerSearch.input.getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.bottom - 2;
-    const under = document.elementsFromPoint(x, y).find((el) => !el.closest('#header-search, .site-header, .ribbon'));
-    let light = false;
-    for (let el = under; el && el !== document.documentElement; el = el.parentElement) {
-      if (el.tagName === 'IMG' || el.tagName === 'VIDEO') break;
-      const cs = getComputedStyle(el);
-      if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/gradient/.test(cs.backgroundImage)) break;
-      const m = cs.backgroundColor.match(/[\d.]+/g);
-      if (m && (m[3] === undefined || +m[3] > .5)) {
-        const [R, G, B] = m.slice(0, 3).map((v) => { v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
-        light = .2126 * R + .7152 * G + .0722 * B > .35;
-        break;
-      }
-      if (el === document.body) { light = true; break; }
-    }
-    searchPanel.classList.toggle('on-light', light);
-  }
-
-  /* ----- header search panel ----- */
+  /* ----- header search icon: opens the menu sheet in search mode (search line, no navigation list) ----- */
   const searchToggle = $('[data-search-toggle]');
-  const searchPanel = $('#header-search');
-  searchPanel.innerHTML = searchMarkup('header-search-input', 'Search…');
-  const headerSearch = mountSearch(searchPanel, { onActive: (on) => searchPanel.classList.toggle('has-results', on) });
-  function openSearch() {
-    header.classList.add('search-open');
-    document.documentElement.classList.add('search-open');
-    searchPanel.hidden = false;
-    searchToggle.setAttribute('aria-expanded', 'true');
-    searchToggle.setAttribute('aria-label', 'Close search');
-    headerSearch.input.focus();
-    searchTone();
-  }
-  window.addEventListener('scroll', searchTone, { passive: true });
-  window.addEventListener('resize', searchTone);
-  function closeSearch(returnFocus) {
-    if (searchPanel.hidden) return;
-    header.classList.remove('search-open');
-    document.documentElement.classList.remove('search-open');
-    searchPanel.hidden = true;
-    searchToggle.setAttribute('aria-expanded', 'false');
-    searchToggle.setAttribute('aria-label', 'Open search');
-    headerSearch.clear();
-    if (returnFocus) searchToggle.focus();
-  }
-  searchToggle.addEventListener('click', () => (searchPanel.hidden ? openSearch() : closeSearch(true)));
-  searchPanel.addEventListener('click', (e) => { if (e.target.closest('a[href^="#/"]')) closeSearch(false); });
-  document.addEventListener('click', (e) => {
-    // ignore clicks on nodes the search itself just re-rendered (e.g. filter chips)
-    if (!searchPanel.hidden && e.target.isConnected && !e.target.closest('#header-search, [data-search-toggle]')) closeSearch(false);
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !searchPanel.hidden && !menu.open) { closeSearch(true); } });
+  searchToggle.addEventListener('click', () => openMenu('search'));
+
 
   /* ----- full-screen menu ----- */
   let menuSearch = null;
@@ -1343,33 +1291,42 @@
     if (e.target.closest('a[href^="#/"]')) closeMenu(false);
   });
   let menuReturn = null;
-  function openMenu() {
+  let menuTimer = 0;   // pending animated close; cancelled if the sheet is opened or closed again first
+  function openMenu(mode) {
     if (menu.open) return;
-    closeSearch(false);
     menuReturn = document.activeElement;
     renderMenu(currentPath);
+    // search mode: same sheet, but the navigation list is left out and the search line takes the focus
+    const search = mode === 'search';
+    menu.classList.toggle('is-search', search);
+    menu.setAttribute('aria-label', search ? 'Search' : 'Site menu');
+    $('.menu-close', menu).setAttribute('aria-label', search ? 'Close search' : 'Close menu');
+    clearTimeout(menuTimer);
     menu.classList.remove('is-closing');
     menu.showModal();
     menuCleaned = false;
     menu.scrollTop = 0;
     document.documentElement.classList.add('menu-open');
-    menuBtn.setAttribute('aria-expanded', 'true');
-    $('.menu-close', menu).focus();
+    (search ? searchToggle : menuBtn).setAttribute('aria-expanded', 'true');
+    (search ? menuSearch.input : $('.menu-close', menu)).focus();
   }
   function closeMenu(instant) {
     if (!menu.open) return;
     if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { menu.close(); menuClosed(); return; }
     menu.classList.add('is-closing');
-    setTimeout(() => { if (menu.open) { menu.close(); menuClosed(); } }, 180);
+    clearTimeout(menuTimer);
+    menuTimer = setTimeout(() => { if (menu.open) { menu.close(); menuClosed(); } }, 180);
   }
   /* Runs straight after close() and again on the native close event (Escape); safe to repeat. */
   let menuCleaned = true;
   function menuClosed() {
+    clearTimeout(menuTimer);
     if (menuCleaned) return;
     menuCleaned = true;
-    menu.classList.remove('is-closing', 'is-searching');
+    menu.classList.remove('is-closing', 'is-searching', 'is-search');
     document.documentElement.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
+    searchToggle.setAttribute('aria-expanded', 'false');
     menuSearch.clear();
     // back to the initial state: every section closed, scrolled to the top
     renderMenu(currentPath);
@@ -1423,7 +1380,7 @@
   function contactCard() {
     return '<section class="contact-band" aria-labelledby="contact-band-title"><div class="contact-card"><div><p class="eyebrow">Connect</p><h2 id="contact-band-title">Let’s make the next step clear.</h2></div>' +
       '<div><p>Follow SSDC’s progress and sign up for email updates. Social channels will be linked once they are verified.</p>' +
-      '<div class="contact-actions"><button class="btn btn-yellow" type="button" data-subscribe>Email updates</button>' + socialHTML() + '</div></div></div></section>';
+      '<div class="contact-actions"><button class="btn btn-yellow" type="button" data-subscribe>Subscribe</button>' + socialHTML() + '</div></div></div></section>';
   }
 
   /* ----- dialogs: subscribe and lightbox ----- */
@@ -1595,7 +1552,6 @@
     const page = resolve(path);
     currentPath = path;
     if (menu.open) { navigatedSinceMenu = true; closeMenu(true); }
-    closeSearch(false);
     main.innerHTML = page.html + contactCard();
     document.title = page.title ? page.title + ' — SSDC' : 'SSDC — Simbu Sustainable Development Corporation';
     document.body.dataset.route = path;

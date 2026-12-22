@@ -1065,3 +1065,26 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
   .district-section .section-intro { max-width: none; }
   .district-topic .lead { font-size: var(--fs-lead); }
 }
+
+/* Search mode of the menu sheet (opened from the header search icon): the navigation list is left out,
+   the search line leads, and the companies, quick links, social icons and legal links stay. */
+.site-menu.is-search .menu-nav { display: none; }
+.site-menu.is-search .menu-search-slot { display: block; max-width: 760px; margin-bottom: 0; }
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .site-menu.is-search .menu-aside > .eyebrow, .site-menu.is-search .menu-companies, .site-menu.is-search .menu-quick { display: block; }
+  .site-menu.is-search .menu-companies, .site-menu.is-search .menu-quick { margin-bottom: 18px; }
+}
+
+/* Search mode on desktop only (1024px and wider): the navigation options are back, but small and quiet,
+   and the search line is pushed down and enlarged so it is the focal point. Phones and tablets keep the list hidden. */
+@media (min-width: 1024px) {
+  .site-menu.is-search .menu-nav { display: block; }
+  .site-menu.is-search .menu-search-slot { max-width: 760px; margin: clamp(28px, 6vh, 64px) 0 clamp(28px, 5vh, 48px); }
+  .site-menu.is-search .search input { height: 68px; font-size: 1.625rem; font-weight: 300; letter-spacing: -.01em; border-bottom-color: rgba(255, 255, 255, .8); }
+  .site-menu.is-search .menu-cat-link { min-height: 44px; padding: 8px 0; font-size: 1rem; font-weight: 400; letter-spacing: -.005em; color: rgba(255, 255, 255, .78); }
+  .site-menu.is-search .menu-cat.is-current .menu-cat-link, .site-menu.is-search .menu-cat-link:hover, .site-menu.is-search .menu-cat-link:focus-visible { color: #fff; }
+  .site-menu.is-search .menu-cat.is-open .menu-cat-link { color: #e3b58f; }
+  .site-menu.is-search .menu-toggle { width: 44px; height: 44px; }
+  .site-menu.is-search .menu-sub-wrap { padding-bottom: 12px; }
+  .site-menu.is-search .menu-sub a { font-size: .8125rem; }
+}

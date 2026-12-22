@@ -267,20 +267,28 @@
   async function testSearch() {
     await go('/');
     const toggle = $('[data-search-toggle]');
-    const panel = $('#header-search');
-    const input = $('#header-search-input');
+    const menu = $('#site-menu');
+    const panel = $('.menu-search-slot', menu);
+    const input = $('#menu-search-input');
     const type = (v) => { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+    const openS = async () => { toggle.focus(); toggle.click(); await sleep(80); };
+    const closeS = async () => { A.closeMenu(true); await sleep(40); };
     check('Hero', 'no tag above the hero headline (company name is in the ribbon)', !$('.hero .eyebrow') && $('.hero h1').previousElementSibling === null, '');
-    toggle.click();
-    await sleep(30);
-    check('Search', 'search icon opens the header search line, not the menu', !panel.hidden && !$('#site-menu').open && toggle.getAttribute('aria-expanded') === 'true', '');
-    const hdr = $('.site-header');
-    check('Search', 'opening search over the home hero keeps the header transparent (no blur bar)', !hdr.classList.contains('is-solid') && getComputedStyle(hdr, '::before').opacity === '0', getComputedStyle(hdr, '::before').opacity);
-    check('Search', 'search line has no icon, only the “Search…” placeholder', !$('svg', panel) && input.placeholder === 'Search…' && $('#menu-search-input').placeholder === 'Search…' && !$('#site-menu svg.search-icon'), input.placeholder);
-    check('Search', 'focus moves to the search input', document.activeElement === input, '');
-    await sleep(420);   // phones slide the search in over .34s; measure its resting place
-    const r = panel.getBoundingClientRect(), h = $('.site-header').getBoundingClientRect();
-    check('Search', 'search line sits below the header bar', r.top >= h.bottom - 1, Math.round(r.top) + ' vs ' + Math.round(h.bottom));
+    check('Search', 'search stays closed until the icon is used; the old header search line is gone', !menu.open && !$('#header-search') && toggle.getAttribute('aria-expanded') === 'false', '');
+    await openS();
+    check('Search', 'search icon drops the menu sheet in search mode (modal, page scroll locked)', menu.open && menu.matches(':modal') && menu.classList.contains('is-search') && toggle.getAttribute('aria-expanded') === 'true' && $('[data-menu-open]').getAttribute('aria-expanded') === 'false' && document.documentElement.classList.contains('menu-open'), menu.className);
+    if (innerWidth >= 1024) {
+      const cl = $$('.menu-cat-link', menu).filter(visible);
+      const linkPx = cl.length ? parseFloat(getComputedStyle(cl[0]).fontSize) : 0, inPx = parseFloat(getComputedStyle(input).fontSize);
+      check('Search', 'desktop: search mode shows the navigation options, all closed, in small type below a larger search line', visible($('.menu-nav', menu)) && cl.length === 7 && !$('.menu-cat.is-open', menu) && linkPx <= 16.5 && inPx >= linkPx * 1.4 && cl.every((a) => a.getBoundingClientRect().height >= 43.5) && input.getBoundingClientRect().bottom < cl[0].getBoundingClientRect().top, linkPx + 'px options / ' + inPx + 'px search');
+      check('Search', 'desktop: the search line is pushed down from the top bar', input.getBoundingClientRect().top - $('.menu-top', menu).getBoundingClientRect().bottom >= 24, Math.round(input.getBoundingClientRect().top - $('.menu-top', menu).getBoundingClientRect().bottom) + 'px');
+    } else check('Search', 'phone/tablet: search mode leaves out the navigation list', !visible($('.menu-nav', menu)) && !$$('.menu-cat-link, .menu-toggle', menu).some(visible), '');
+    check('Search', 'search mode keeps companies, quick links, social icons, Email updates and legal links', $$('.menu-companies a', menu).filter(visible).length === A.Q.companies().length && $$('.menu-quick a', menu).filter(visible).length >= 4 && $$('.menu-social .social-icon', menu).filter(visible).length === 4 && visible($('[data-menu-subscribe]', menu)) && $$('.menu-legal a', menu).filter(visible).length >= 3, '');
+    check('Search', 'only the search line takes focus on opening', document.activeElement === input && visible(input), document.activeElement && (document.activeElement.id || document.activeElement.className));
+    const hs = getComputedStyle(input);
+    check('Search', 'search is a single line: underline only, no box, no icon, “Search…” placeholder', hs.backgroundColor === 'rgba(0, 0, 0, 0)' && hs.borderBottomStyle === 'solid' && parseFloat(hs.borderBottomWidth) === 1 && hs.borderTopStyle === 'none' && hs.borderLeftStyle === 'none' && hs.boxShadow === 'none' && (hs.outlineStyle === 'none' || parseFloat(hs.outlineWidth) === 0) && input.placeholder === 'Search…' && !$('svg', panel), hs.borderBottomWidth + ' / ' + hs.outlineStyle);
+    check('Search', 'the sheet is labelled Search and its close button Close search', menu.getAttribute('aria-label') === 'Search' && $('.menu-close', menu).getAttribute('aria-label') === 'Close search', menu.getAttribute('aria-label'));
+    check('Search', 'search input is at least 44px tall and the sheet does not scroll sideways', input.getBoundingClientRect().height >= 44 && menu.scrollWidth <= menu.clientWidth + 1, Math.round(input.getBoundingClientRect().height) + 'px');
     type('sirox');
     const hits = $$('.search-results a', panel);
     check('Search', '“sirox” finds the company', hits.some((a) => a.getAttribute('href') === '#/companies/sirox-energy'), hits.length + ' results');
@@ -296,6 +304,7 @@
     }
     const allChip = $('.chip[data-type="All"]', panel);
     if (allChip) allChip.click();
+    check('Search', 'using a filter chip keeps the search sheet open', menu.open && menu.classList.contains('is-search'), '');
     type('governance board');
     check('Search', 'multi-word query matches', $$('.search-results a', panel).some((a) => a.getAttribute('href') === '#/about/governance'), '');
     // site-wide: words that appear only in page content are found, and every page gives the same results
@@ -311,60 +320,37 @@
     const p = waitRender();
     $('.search-results a', panel).click();
     const d = await p;
-    check('Search', 'choosing a result navigates and closes search', d && !d.notFound && panel.hidden, d && d.path);
-    toggle.click();
-    await sleep(20);
+    await sleep(60);
+    check('Search', 'choosing a result navigates and closes the sheet', d && !d.notFound && !menu.open && !document.documentElement.classList.contains('menu-open'), d && d.path);
+    await openS();
     type('energy');
-    toggle.click();
-    check('Search', 'closing clears the query', panel.hidden && input.value === '' && document.activeElement === toggle, '');
-    // the same overall search from interior pages, with the header staying transparent over their mastheads
+    $('.menu-close', menu).click();
+    await sleep(260);
+    check('Search', 'closing clears the query, releases the scroll lock and returns focus to the search icon', !menu.open && input.value === '' && !menu.classList.contains('is-search') && !menu.classList.contains('is-searching') && toggle.getAttribute('aria-expanded') === 'false' && !document.documentElement.classList.contains('menu-open') && document.activeElement === toggle, document.activeElement && document.activeElement.className);
+    // the hamburger still opens the full menu, with its navigation list, after search mode was used
+    A.openMenu();
+    await sleep(60);
+    check('Search', 'the menu button still opens the full menu with its navigation list', menu.open && !menu.classList.contains('is-search') && visible($('.menu-nav', menu)) && $$('.menu-cat-link', menu).filter(visible).length === 7 && menu.getAttribute('aria-label') === 'Site menu' && $('.menu-close', menu).getAttribute('aria-label') === 'Close menu', '');
+    await closeS();
+    // the same overall search from interior pages
     for (const p of ['/about', '/contact/careers', '/companies/sirox-energy/news']) {
       await go(p);
-      toggle.click();
-      await sleep(30);
-      check('Search', 'on ' + p + ': opening search over the masthead keeps the header transparent', !hdr.classList.contains('is-solid') && getComputedStyle(hdr, '::before').opacity === '0', hdr.className);
+      await openS();
       type('kundiawa');
-      check('Search', 'on ' + p + ': same site-wide results as from the homepage', hitPaths() === fromHome, hitPaths());
-      toggle.click();
-      await sleep(20);
+      check('Search', 'on ' + p + ': same site-wide results as from the homepage', menu.classList.contains('is-search') && document.activeElement === input && hitPaths() === fromHome, hitPaths());
+      await closeS();
     }
-    // over the hero the search is only a line (underline, no box) on a transparent background
+    // from far down a page the sheet still opens over the content
     await go('/');
-    toggle.click();
-    await sleep(30);
-    const hs = getComputedStyle(input);
-    check('Search', 'over the hero: search is only a line (underline, no box) on a transparent background', !hdr.classList.contains('is-solid') && hs.backgroundColor === 'rgba(0, 0, 0, 0)' && hs.borderBottomStyle === 'solid' && hs.borderTopStyle === 'none' && hs.borderLeftStyle === 'none' && input.placeholder === 'Search…' && !$('svg', panel), hs.backgroundColor + ' | ' + hs.borderTopStyle);
-    toggle.click();
-    await sleep(20);
-    // in the body (past the hero) the search becomes a white search bar
-    window.scrollTo(0, Math.max(1600, $('[data-hero]') ? $('[data-hero]').offsetHeight + 200 : 1600));
+    window.scrollTo(0, 1600);
     window.dispatchEvent(new Event('scroll'));
-    await sleep(40);
-    toggle.click();
-    await sleep(30);
-    const ps = getComputedStyle(panel), is = getComputedStyle(input);
-    const bf = ps.backdropFilter || ps.webkitBackdropFilter || '';
-    check('Search', 'in the body: search is a white bar (white background, full border, rounded), no blur behind it', hdr.classList.contains('is-solid') && (!bf || bf === 'none') && ps.backgroundColor === 'rgba(0, 0, 0, 0)' && is.backgroundColor === 'rgb(255, 255, 255)' && is.borderTopStyle === 'solid' && is.borderLeftStyle === 'solid' && parseFloat(is.borderTopLeftRadius) >= 6 && parseFloat(is.paddingLeft) >= 12 && input.placeholder === 'Search…' && !$('svg', panel), is.backgroundColor + ' | ' + is.borderTopStyle + ' | ' + is.borderTopLeftRadius);
-    check('Search', 'in the body: the outline is one thin 1px line, also while focused (no extra ring or shadow)', document.activeElement === input && parseFloat(is.borderTopWidth) === 1 && parseFloat(is.borderLeftWidth) === 1 && is.boxShadow === 'none' && (is.outlineStyle === 'none' || parseFloat(is.outlineWidth) === 0), is.borderTopWidth + ' / ' + is.boxShadow + ' / ' + is.outlineStyle);
-    // dark ink on the white bar, with the placeholder still clearly readable
-    const lum = (c) => { const m = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
-    const ph = getComputedStyle(input, '::placeholder').color;
-    check('Search', 'in the body: dark text and placeholder on the white bar (placeholder contrast ≥ 4.5:1)', lum(is.color) < .1 && 1.05 / (lum(ph) + .05) >= 4.5, is.color + ' / ' + ph);
-    type('board');
-    const dropBg = getComputedStyle($('.search-drop', panel)).backgroundColor;
-    check('Search', 'in the body: results drop below the bar in their own dark panel', panel.classList.contains('has-results') && dropBg !== 'rgba(0, 0, 0, 0)' && getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)', dropBg);
-    toggle.click();
+    await sleep(60);
+    await openS();
+    check('Search', 'opens from the body of a page as well as over the hero', menu.open && menu.classList.contains('is-search') && document.activeElement === input, '');
+    await closeS();
     window.scrollTo(0, 0);
     window.dispatchEvent(new Event('scroll'));
     await sleep(20);
-    // menu search uses the same index
-    A.openMenu();
-    await sleep(60);
-    const mi = $('#menu-search-input');
-    mi.value = 'careers'; mi.dispatchEvent(new Event('input', { bubbles: true }));
-    check('Search', 'menu search returns results from the same local index', $$('#site-menu .search-results a').some((a) => a.getAttribute('href') === '#/contact/careers'), '');
-    A.closeMenu(true);
-    await sleep(30);
     metrics.searchIndexSize = A.searchIndex().length;
   }
 
