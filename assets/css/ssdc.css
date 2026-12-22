@@ -812,6 +812,46 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
   .contact-actions .social-icon svg { width: 22px; height: 22px; }
 }
 
+/* ---------- phone refinements (≤767px): hero lead, company subnav, menu fits the screen ---------- */
+@media (max-width: 767px) {
+  /* home hero description: smaller, so the headline leads */
+  .hero-lead { font-size: .9375rem; line-height: 1.6; }
+  /* home hero headline only: larger on phones (40 at 320, 43 at 390, 45 at 430) */
+  .hero h1 { font-size: clamp(2.5rem, 1.7rem + 4vw, 3rem); }
+  /* company subnav (Overview, Team and Contact, Services and Projects, News): one column of full-width rows.
+     Four stacked rows would cover too much of the screen if pinned, so on phones the list scrolls with the page. */
+  .subnav { position: static; }
+  .subnav ul { grid-template-columns: minmax(0, 1fr); }
+  .subnav li + li { border-top: 1px solid var(--border); }
+  .subnav a, .subnav li:first-child a { display: flex; padding: 0 12px; border-bottom: 0; border-left: 3px solid transparent; }
+  .subnav a:hover { border-left-color: var(--border); }
+  .subnav a[aria-current="page"], .subnav li:first-child a[aria-current="page"] { border-left-color: var(--navy); }
+  /* menu: the seven sections, Stay connected and the legal links fit one screen while every section is closed
+     (opening a section scrolls as before). Rows stay at least 44px tall. */
+  .menu-body { padding-top: 8px; padding-bottom: 12px; row-gap: 0; }
+  .menu-cat-link { min-height: 46px; padding: 8px 0; font-size: 1.1875rem; }
+  .menu-toggle { width: 44px; height: 44px; }
+  .site-menu .menu-aside { padding-top: 20px; }
+  .site-menu .menu-connect { gap: 6px 14px; }
+  .site-menu .menu-connect .eyebrow { margin-bottom: 0; }
+  /* icons and Email updates share one row; the icons (labelled images, not links) narrow before anything wraps */
+  .site-menu .menu-social { flex: 1 1 0; min-width: 0; }
+  .site-menu .menu-social .social { gap: 0; margin-left: -10px; }
+  .site-menu .menu-social li { display: flex; flex: 0 1 44px; min-width: 26px; }
+  .site-menu .menu-connect .btn { flex: none; padding: 0 16px; font-size: .75rem; white-space: nowrap; }
+  .site-menu .menu-social .social-icon { width: 100%; height: 44px; }
+  .site-menu .menu-social .social-icon svg { width: 22px; height: 22px; }
+  .site-menu .menu-foot { padding-top: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+/* short phone screens: tighter still, and "Stay connected" becomes a screen-reader-only label */
+@media (max-width: 767px) and (max-height: 640px) {
+  .menu-body { padding-top: 4px; padding-bottom: 4px; }
+  .menu-cat-link { min-height: 44px; padding: 6px 0; font-size: 1.125rem; }
+  .site-menu .menu-aside { padding-top: 6px; }
+  .site-menu .menu-connect .eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-menu .menu-foot { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (max-width: 379px) {
   .header-contact { padding: 9px 12px; }
   .contact-card { padding-inline: 20px; }

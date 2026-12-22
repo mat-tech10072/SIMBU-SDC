@@ -169,10 +169,12 @@
   }
 
   function masthead(o) {
+    // Owner direction (22 Dec): one undivided hero. The side art panel (text one side, artwork the other) is no longer
+    // rendered; a full background image will be introduced later. Photo mastheads already are a single hero.
     const media = o.art === 'photo'
       ? '<div class="masthead-media">' + photo('masthead-img', '', o.pos || 'center 40%') + '</div>'
-      : (o.art ? '<div class="masthead-media masthead-art">' + art(o.art) + '</div>' : '');
-    return '<header class="masthead' + (o.art ? ' has-media' : '') + (o.art === 'photo' ? ' is-photo' : '') + '" data-hero>' +
+      : '';
+    return '<header class="masthead' + (o.art === 'photo' ? ' has-media' : '') + (o.art === 'photo' ? ' is-photo' : '') + '" data-hero>' +
       '<div class="masthead-inner">' + crumbs(o.crumbs) +
       '<div class="masthead-copy">' +
       (o.eyebrow ? '<p class="eyebrow">' + esc(o.eyebrow) + '</p>' : '') +
