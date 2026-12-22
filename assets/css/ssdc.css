@@ -852,6 +852,21 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
   .site-menu .menu-foot { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ---------- phone header (≤767px): no Contact pill, search + menu spacing, gentle search reveal ---------- */
+@media (max-width: 767px) {
+  /* Contact is reached from the menu (Contact section) and the footer, so the header keeps only search and menu */
+  .header-contact { display: none; }
+  .header-tools { gap: 6px; }
+  /* the hamburger bars and the menu close cross end on the page gutter, in line with the content below */
+  .menu-btn, .menu-close { margin-right: -9px; }
+  /* search opens and closes with a soft fade and a short slide. The panel stays in the layout while hidden
+     (invisible and inert), so closing can ease out too; the hidden attribute still flips at once for assistive tech. */
+  .header-search { animation: none; opacity: 1; visibility: visible; transition: opacity .34s ease, transform .34s var(--ease), visibility 0s; }
+  .header-search[hidden] { display: block !important; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -10px); transition: opacity .24s ease, transform .24s ease, visibility 0s .24s; }
+  /* home hero description: slightly smaller again */
+  .hero-lead { font-size: .875rem; line-height: 1.65; }
+}
+
 @media (max-width: 379px) {
   .header-contact { padding: 9px 12px; }
   .contact-card { padding-inline: 20px; }
