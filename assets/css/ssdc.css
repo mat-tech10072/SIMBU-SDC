@@ -948,3 +948,10 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
   .ribbon, .site-header, .site-menu, .contact-band, .review-banner { display: none !important; }
   .masthead, .hero { color: #000; background: none; }
 }
+
+/* ---------- phone logo (≤767px): smaller in the header and the footer ---------- */
+@media (max-width: 767px) {
+  .site-header .brand { height: calc(var(--header-h) + 4px); margin-top: 4px; }
+  .site-header:not(.is-logo-away) .header-search { top: calc(100% + 18px); }
+  .brand-footer { height: 64px; }
+}
