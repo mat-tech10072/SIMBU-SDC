@@ -58,6 +58,7 @@
     A.Q.companies().forEach((c) => A.COMPANY_PAGES.forEach((p) => list.push(A.companyPath(c, p.key))));
     A.Q.projects().forEach((p) => list.push('/sectors-projects/projects/' + p.slug));
     A.SECTOR_PATHS().forEach((p) => list.push(p));
+    A.DISTRICT_PATHS().forEach((p) => list.push(p));
     A.Q.news().forEach((n) => list.push((n.kind === 'release' ? '/news-media/releases/' : '/news-media/news/') + n.slug));
     return Array.from(new Set(list));
   }
@@ -450,6 +451,32 @@
     await go('/');
     check('Sectors', 'homepage prospective sectors link to their dedicated pages', pros.every((x) => $('#main .sector-mini a[href="#' + A.sectorPath(x) + '"]')), '');
     check('Sectors', 'search lists each prospective sector with its dedicated page', pros.every((x) => A.searchIndex().some((i) => i.type === 'Sectors' && i.path === A.sectorPath(x))), '');
+
+    // districts: six dedicated pages, linked from Why Invest in Simbu
+    const dps = A.DISTRICT_PATHS();
+    check('Districts', 'six district pages are registered and resolve', dps.length === 6 && dps.every(resolvesOK), dps.join(' '));
+    await go('/invest-partner/why-simbu');
+    const dLinks = $$('#main .district-list a');
+    check('Districts', 'Why Invest in Simbu links every district to its page, each with an arrow', dLinks.length === 6 && dLinks.every((a, i) => a.getAttribute('href') === '#' + dps[i] && !!a.querySelector('svg.arrow')), dLinks.map((a) => a.getAttribute('href')).join(' '));
+    check('Districts', 'district links are at least 44px tall', dLinks.every((a) => a.getBoundingClientRect().height >= 44), dLinks.map((a) => Math.round(a.getBoundingClientRect().height)).join(' '));
+    for (const p of dps) {
+      const d = await go(p);
+      const secs = $$('#main section.district-section');
+      const topics = secs.map((s) => s.querySelector('h2').textContent.trim());
+      check('Districts', p + ': opens with six full sections, each labelled by its own heading and holding a content-needed note or an empty state', d && d.path === p && !d.notFound && secs.length === 6 && !$('#main .district-topics') && secs.every((s) => s.getAttribute('aria-labelledby') === s.querySelector('h2').id && !!s.querySelector('.pending, .empty')), topics.join(' | '));
+      const jumps = $$('#main .district-jump [data-jump]');
+      if (innerWidth < 768) {
+        const rows = $$('#main .district-cards, #main .district-pictures');
+        const oneRow = (ul) => Array.from(ul.children).every((li) => Math.abs(li.getBoundingClientRect().top - ul.children[0].getBoundingClientRect().top) < 2);
+        check('Districts', p + ': on phones every card row and the picture row is a single line that scrolls sideways, and the page itself does not', rows.length === 7 && rows.every((ul) => oneRow(ul) && ul.scrollWidth > ul.clientWidth + 10) && document.documentElement.scrollWidth <= innerWidth + 1, rows.map((ul) => ul.clientWidth + '/' + ul.scrollWidth).join(' '));
+        const cds = $$('#main .district-card');
+        check('Districts', p + ': on phones cards keep the wide 7:4 shape and no card text is cut off', cds.every((c) => Math.abs(c.getBoundingClientRect().width / c.getBoundingClientRect().height - 1.75) < .03 && c.scrollHeight <= c.clientHeight + 1), cds.map((c) => (c.getBoundingClientRect().width / c.getBoundingClientRect().height).toFixed(2)).join(' '));
+      }
+      check('Districts', p + ': every section has at least three placeholder cards, each with a title and a description that is in the page for assistive technology', secs.every((s) => { const cs = Array.from(s.querySelectorAll('.district-card')); return cs.length >= 3 && cs.every((c) => c.querySelector('h3').textContent.trim() && c.querySelector('.district-card-detail').textContent.trim() && c.tabIndex === 0); }), secs.map((s) => s.querySelectorAll('.district-card').length).join(' '));
+      check('Districts', p + ': "On this page" lists the six sections in order, with targets that exist and rows at least 44px tall', jumps.length === 6 && jumps.every((b, i) => document.getElementById(b.dataset.jump) === secs[i].querySelector('h2') && b.getBoundingClientRect().height >= 44), jumps.map((b) => b.dataset.jump).join(' '));
+      check('Districts', p + ': breadcrumb back to Why Invest in Simbu and links to the other five districts', !!$('.crumbs a[href="#/invest-partner/why-simbu"]') && dps.filter((o) => o !== p).every((o) => $('#main a[href="#' + o + '"]')), '');
+    }
+    check('Districts', 'search lists every district page', dps.every((p) => A.searchIndex().some((i) => i.path === p)), '');
     await go('/invest-partner/faq');
     const items = $$('#main details.acc-item');
     check('Accordion', 'FAQ accordion items are details/summary', items.length >= 3, items.length);

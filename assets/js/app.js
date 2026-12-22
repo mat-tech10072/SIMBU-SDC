@@ -53,6 +53,8 @@
   /* Each prospective sector has its own page; the focus sector (Energy) is presented in full on Sectors of Focus. */
   const sectorPath = (s) => (s.stage === 'prospective' ? '/sectors-projects/sectors/' + s.slug : '/sectors-projects/sectors');
   const SECTOR_PATHS = () => Q.sectors().filter((s) => s.stage === 'prospective').map(sectorPath);
+  const districtPath = (d) => '/invest-partner/districts/' + d.slug;
+  const DISTRICT_PATHS = () => D.province.districtPages.map(districtPath);
   const SECTOR_ART = { agribusiness: 'ridges', infrastructure: 'grid', tourism: 'rings', energy: 'energy' };
   const SECTOR_HERO = { energy: { src: 'assets/sirox-hero.jpg', w: 736, h: 538, pos: 'center 45%' }, agribusiness: { src: 'assets/agribusiness-hero.jpg', w: 736, h: 736 }, infrastructure: { src: 'assets/infrastructure-hero.jpg', w: 735, h: 544, pos: 'center 38%' }, tourism: { src: 'assets/tourism-hero.jpg', w: 736, h: 1104, pos: 'center 74%', credit: 'Photograph: © Nondiyei Photography. Permission to be confirmed.' } };   // owner-supplied sector hero photographs
 
@@ -93,7 +95,8 @@
         id: 'invest', label: 'Invest and Partner', path: '/invest-partner',
         summary: 'Why Simbu, how to partner with SSDC, and how to make an enquiry.',
         children: [
-          { label: 'Why Invest in Simbu', path: '/invest-partner/why-simbu', summary: 'The province, its districts and its opportunities.' },
+          { label: 'Why Invest in Simbu', path: '/invest-partner/why-simbu', summary: 'The province, its districts and its opportunities.',
+            children: D.province.districtPages.map((d) => ({ label: d.name + ' District', path: districtPath(d), summary: d.summary })) },
           { label: 'Partnership Opportunities', path: '/invest-partner/opportunities', summary: 'Public–private partnership, joint venture and collaboration.' },
           { label: 'Investor Enquiry', path: '/invest-partner/enquiry', summary: 'Register an enquiry (preview only).' },
           { label: 'Frequently Asked Questions', path: '/invest-partner/faq', summary: 'Answers to common questions.' }
@@ -817,11 +820,60 @@
     art: 'photo', pos: 'center 55%'
   });
 
+  /* Dedicated page for a district. The location summary is the only stated content; each of the six topics is
+     prepared as a section that is completed from approved material, so nothing is implied about the district. */
+  P.district = (d) => {
+    const others = D.province.districtPages.filter((x) => x.slug !== d.slug);
+    const topics = D.province.districtTopics;
+    // what each section can honestly show today; everything else waits for approved material
+    const body = {
+      geography: '<p class="lead">' + esc(d.summary) + '</p>' +
+        pending('Terrain, altitude, rivers and landmarks will be added from approved provincial sources.', 'Content needed') +
+        '<p class="source-note">' + esc(D.province.districtSource) + '</p>',
+      economy: pending('The district’s main economic activities and growth areas will be added from the approved business plan.', 'Content needed') +
+        '<div class="actions">' + textLink('Sectors of focus', '/sectors-projects/sectors') + '</div>',
+      resources: pending('Land, water, forest and mineral resources will be listed only as recorded in approved sources.', 'Content needed'),
+      investment: pending('Opportunities specific to ' + esc(d.name) + ' will be published once approved. No invitation is implied until then.', 'Content needed') +
+        '<div class="actions">' + textLink('Partnership opportunities', '/invest-partner/opportunities') + textLink('Make an enquiry', '/invest-partner/enquiry') + '</div>',
+      infrastructure: pending('Roads, airstrips, power, water, communications and public facilities will be described from approved provincial records.', 'Content needed'),
+      projects: empty({ title: 'No projects have been published for this district', text: 'Approved projects planned for ' + esc(d.name) + ' will be listed here and in the group project pipeline.', actions: textLink('Project pipeline', '/sectors-projects/pipeline') })
+    };
+    return {
+      title: d.name + ' District', section: 'invest',
+      html: masthead({ eyebrow: 'District of Simbu Province', title: esc(d.name) + '.', lead: esc(d.summary), crumbs: [{ label: 'Invest and Partner', path: '/invest-partner' }, { label: 'Why Invest in Simbu', path: '/invest-partner/why-simbu' }, { label: d.name + ' District' }], art: 'photo', pos: 'center 30%', meta: tag('Draft profile') }) +
+        // 1. orientation: the facts on one side, the page's six sections as a jump list on the other
+        section('<div class="split district-intro"><div>' + head({ eyebrow: 'District profile', title: esc(d.name) + ' at a glance.' }) +
+          factList([
+            ['Province', '<a href="' + href('/invest-partner/why-simbu') + '">Simbu Province</a>'],
+            ['Districts in the province', String(D.province.districtPages.length)],
+            ['Profile status', tag('Draft profile')]
+          ]) + '</div>' +
+          '<nav class="district-jump" aria-label="On this page"><h2 class="h3">On this page</h2><ul>' +
+          topics.map((t) => '<li><button type="button" data-jump="district-' + t.id + '"><span>' + esc(t.title) + '</span>' + arrow + '</button></li>').join('') + '</ul></nav></div>') +
+        // 2. the six sections, in the order a reader builds a picture: the place, what it has, what could be done there
+        topics.map((t, i) => section('<div class="split district-topic"><div>' +
+          head({ eyebrow: d.name + ' District', title: esc(t.title) + '.', id: 'district-' + t.id }) +
+          '<p class="section-intro">' + esc(t.text) + '</p></div><div>' + body[t.id] + '</div></div>' +
+          // placeholder cards: the title is always shown; the description appears on hover or keyboard focus (always on touch screens)
+          '<ul class="district-cards" aria-label="' + esc(t.title) + ': topics to be covered">' + t.cards.map((c) => '<li class="district-card" tabindex="0"><img class="district-card-img" src="' + c[2] + '" alt="" loading="lazy" decoding="async"><p class="district-card-tag">Placeholder</p><h3>' + esc(c[0]) + '</h3><p class="district-card-detail">' + esc(c[1]) + '</p></li>').join('') + '</ul>',
+          'district-section' + (i % 2 === 0 ? ' section-pale' : ''), 'district-' + t.id)).join('') +
+        // 3. the district in pictures: frames are held for owner-supplied photographs; no stand-in images are shown as the district
+        section(head({ eyebrow: 'Gallery', title: esc(d.name) + ' <em>in pictures.</em>', id: 'district-pictures' }) +
+          '<ul class="district-pictures" aria-label="Stand-in photographs">' + D.province.districtPictures.map((c) => '<li><div class="district-picture-frame has-photo" tabindex="0"><img src="' + c[1] + '" alt="Stand-in photograph: ' + esc(c[0].toLowerCase()) + '" loading="lazy" decoding="async">' +
+            '<div class="district-picture-mark"><p>' + esc(c[2]) + '</p><p class="district-picture-credit">' + esc(c[3]) + '</p></div></div></li>').join('') + '</ul>',
+          'district-gallery section-pale', 'district-pictures') +
+        // 4. next steps
+        section('<div class="split"><div>' + head({ eyebrow: 'Get involved', title: 'Interested in ' + esc(d.name) + '?', intro: 'Investors and development partners can register interest. This preview does not send anything.' }) +
+          '<div class="actions">' + btn('Make a partnership enquiry', '/invest-partner/enquiry', 'solid') + btn('Back to Why invest in Simbu', '/invest-partner/why-simbu', 'ghost') + '</div></div>' +
+          '<div><h2 class="h3">Other districts</h2><ul class="district-list is-single">' + others.map((x) => '<li><a href="' + href(districtPath(x)) + '"><span>' + esc(x.name) + '<span class="sr-only"> District</span></span>' + arrow + '</a></li>').join('') + '</ul></div></div>')
+    };
+  };
+
   P.whySimbu = () => ({
     title: 'Why Invest in Simbu', section: 'invest',
     html: masthead({ eyebrow: 'Invest and Partner', title: 'Why invest in <em>Simbu</em>', lead: 'A highland province with natural assets, a young population and room for responsible enterprise.', crumbs: [{ label: 'Invest and Partner', path: '/invest-partner' }, { label: 'Why Invest in Simbu' }], art: 'photo', pos: 'center 20%' }) +
       section('<div class="split"><div>' + head({ eyebrow: 'The province', title: 'Simbu at a glance.' }) + '</div><div class="prose"><p class="lead">' + esc(D.province.summary) + '</p>' +
-        '<h3 class="subhead">Six districts</h3><ul class="district-list">' + D.province.districts.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul>' +
+        '<h3 class="subhead">Six districts</h3><ul class="district-list">' + D.province.districtPages.map((d) => '<li><a href="' + href(districtPath(d)) + '"><span>' + esc(d.name) + '<span class="sr-only"> District</span></span>' + arrow + '</a></li>').join('') + '</ul>' +
         '<p class="source-note">' + esc(D.province.source) + '</p></div></div>') +
       section(head({ eyebrow: 'Opportunity', title: 'Where opportunity lies.', intro: 'Opportunity areas identified in the business plan. These describe potential, not guaranteed returns or active programmes.', split: true }) +
         '<ul class="principle-grid">' + Q.sectors().map((s) => '<li><p>' + tag(s.stage === 'focus' ? 'Focus' : 'Prospective', s.stage === 'focus' ? 'green' : '') + '</p><h3>' + esc(s.title) + '</h3><p>' + esc(s.summary) + '</p></li>').join('') + '</ul>', 'section-pale') +
@@ -1043,6 +1095,11 @@
       const s = Q.sectors().find((x) => x.slug === m[1] && x.stage === 'prospective');
       return s ? P.sector(s) : P.notFound({ title: 'Sector not found', text: 'We could not find that sector.', back: { label: 'Back to sectors of focus', path: '/sectors-projects/sectors' } });
     }
+    m = path.match(/^\/invest-partner\/districts\/([a-z0-9-]+)$/);
+    if (m) {
+      const d = D.province.districtPages.find((x) => x.slug === m[1]);
+      return d ? P.district(d) : P.notFound({ title: 'District not found', text: 'We could not find that district.', back: { label: 'Back to Why invest in Simbu', path: '/invest-partner/why-simbu' } });
+    }
     m = path.match(/^\/sectors-projects\/projects\/([a-z0-9-]+)$/);
     if (m) {
       const p = Q.project(m[1]);
@@ -1078,6 +1135,7 @@
       .concat(Q.companies().flatMap((c) => COMPANY_PAGES.map((p) => companyPath(c, p.key))))
       .concat(Q.projects().map((p) => '/sectors-projects/projects/' + p.slug))
       .concat(SECTOR_PATHS())
+      .concat(DISTRICT_PATHS())
       .concat(Q.news().map((n) => (n.kind === 'release' ? '/news-media/releases/' : '/news-media/news/') + n.slug));
     const tpl = document.createElement('template');
     const plain = document.createElement('template');
@@ -1126,6 +1184,7 @@
     });
     UTILITY.forEach((u) => idx.push({ type: 'Pages', title: u.label, path: u.path, text: 'Website information', keywords: 'legal policy' }));
     Q.sectors().forEach((s) => idx.push({ type: 'Sectors', title: s.title, path: sectorPath(s), text: s.summary, keywords: s.stage + ' sector' }));
+    D.province.districtPages.forEach((d) => idx.push({ type: 'Pages', title: d.name + ' District', path: districtPath(d), text: d.summary, keywords: 'district Simbu Chimbu province invest' }));
     Q.projects().forEach((p) => idx.push({ type: 'Projects', title: p.title, path: '/sectors-projects/projects/' + p.slug, text: p.summary }));
     Q.news().forEach((n) => idx.push({ type: 'News', title: n.title, path: (n.kind === 'release' ? '/news-media/releases/' : '/news-media/news/') + n.slug, text: n.summary }));
     Q.resources().forEach((r) => idx.push({ type: 'Resources', title: r.title, path: '/resources/' + r.category, text: r.summary }));
@@ -1433,6 +1492,14 @@
     header.classList.toggle('is-logo-away', gone);
   }
   window.addEventListener('scroll', updateBrand, { passive: true });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-jump]');
+    const t = b && document.getElementById(b.dataset.jump);
+    if (!t) return;
+    t.setAttribute('tabindex', '-1');
+    t.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    t.focus({ preventScroll: true });
+  });
   updateBrand();
   // the header slides when the ribbon hides or returns: re-check the hero edge once it settles
   header.addEventListener('transitionend', (e) => { if (e.target === header && e.propertyName === 'top') updateHeader(); });
@@ -1512,5 +1579,5 @@
   render();
 
   /* Expose read-only helpers for the review self-test. */
-  window.SSDC_APP = { MODE, Q, navTree, UTILITY, resolve: (p) => resolve(p), searchIndex, STATIC_PATHS: Object.keys(STATIC), COMPANY_PAGES, companyPath, sectorPath, SECTOR_PATHS, openMenu, closeMenu };
+  window.SSDC_APP = { MODE, Q, navTree, UTILITY, resolve: (p) => resolve(p), searchIndex, STATIC_PATHS: Object.keys(STATIC), COMPANY_PAGES, companyPath, sectorPath, SECTOR_PATHS, districtPath, DISTRICT_PATHS, openMenu, closeMenu };
 })();

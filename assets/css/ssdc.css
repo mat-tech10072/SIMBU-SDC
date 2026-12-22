@@ -479,7 +479,12 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
 .stat { margin: 0; font-size: var(--fs-h1); font-weight: 600; line-height: 1; letter-spacing: -.04em; }
 .stat + p { margin: 8px 0 0; color: var(--muted); }
 .district-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; border-top: 1px solid var(--border); }
-.district-list li { padding: 12px 0; border-bottom: 1px solid var(--border); font-weight: 500; }
+.district-list li { border-bottom: 1px solid var(--border); font-weight: 500; }
+/* each district is a link to its own page: name on the left, arrow on the right, underlined on hover */
+.district-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 0; color: var(--ink); text-decoration: none; }
+.district-list a .arrow { flex: none; width: 18px; height: 18px; color: var(--accent); transition: transform .2s ease; }
+.district-list a:hover > span, .district-list a:focus-visible > span { text-decoration: underline; text-underline-offset: 4px; }
+.district-list a:hover .arrow { transform: translateX(4px); }
 .partner-list { list-style: none; border-top: 1px solid var(--border); }
 .partner-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 18px; padding: 26px 0; border-bottom: 1px solid var(--border); }
 .partner-list h3 { font-size: var(--fs-h3); }
@@ -961,4 +966,102 @@ a.node-company:hover { background: rgba(39, 89, 166, .1); text-decoration: under
 @media (max-width: 767px) {
   .hero { min-height: clamp(560px, 100svh, 1000px); }
   .hero-copy { padding-top: 56px; }
+}
+
+/* ---------- district pages: six full sections, reached from an "On this page" list ---------- */
+.district-intro .facts { margin-top: 28px; }
+.district-jump ul { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.district-jump li { border-bottom: 1px solid var(--border); }
+.district-jump button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 12px 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.district-jump button .arrow { flex: none; width: 18px; height: 18px; color: var(--accent); transform: rotate(90deg); transition: transform .2s ease; }
+.district-jump button:hover > span, .district-jump button:focus-visible > span { text-decoration: underline; text-underline-offset: 4px; }
+.district-jump button:hover .arrow { transform: rotate(90deg) translateX(4px); }
+.district-section h2 { scroll-margin-top: calc(var(--shell-h) + 56px); }
+.district-section h2:focus { outline: none; }
+.district-section .section-head { margin-bottom: 14px; }
+.district-section .section-intro { margin: 0; max-width: 40ch; }
+.district-topic > div:last-child > :first-child { margin-top: 0; }
+.district-topic .lead { margin-bottom: 18px; }
+.district-topic .actions { margin-top: 20px; }
+
+/* district pages: "in pictures" frames held for owner-supplied photographs, and the plain list of other districts */
+.district-pictures { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; }
+.district-picture-frame { aspect-ratio: 4 / 3; border: 1px dashed #7d8794; background: repeating-linear-gradient(135deg, rgba(24, 33, 47, .035) 0 12px, transparent 12px 24px); }
+.district-pictures p { margin: 12px 0 0; font-weight: 500; }
+.district-pictures .district-picture-note { margin-top: 2px; font: 400 .75rem/1.5 var(--mono); color: var(--muted); }
+.district-list.is-single { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
+@media (max-width: 767px) { .district-pictures { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* district pages: placeholder cards under each section. Title only at rest; the description is revealed on hover or keyboard focus. */
+.district-cards { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 40px 0 0; padding: 0; }
+.district-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 190px; padding: 22px; border: 1px solid var(--border); background: var(--surface-white); color: var(--ink); cursor: default; transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s var(--ease); }
+.district-card-tag { position: absolute; top: 20px; left: 22px; margin: 0; font: 500 .6875rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ochre); transition: color .25s ease; }
+.district-card h3 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+.district-card-detail { max-height: 0; margin: 0; overflow: hidden; opacity: 0; font-size: .9375rem; line-height: 1.5; transition: max-height .3s var(--ease), opacity .25s ease, margin-top .3s var(--ease); }
+.district-card:hover, .district-card:focus-visible { background: var(--navy); border-color: var(--navy); color: #fff; transform: translateY(-4px); }
+.district-card:hover .district-card-tag, .district-card:focus-visible .district-card-tag { color: rgba(255, 255, 255, .72); }
+.district-card:hover .district-card-detail, .district-card:focus-visible .district-card-detail { max-height: 8em; margin-top: 10px; opacity: 1; }
+.district-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 767px) { .district-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 28px; } .district-card { min-height: 0; padding: 48px 20px 20px; } }
+/* touch screens have no hover: the description is always shown */
+@media (hover: none) { .district-card-detail { max-height: none; margin-top: 10px; opacity: 1; } .district-card:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .district-card, .district-card-detail, .district-card-tag { transition: none; } .district-card:hover, .district-card:focus-visible { transform: none; } }
+
+/* district pages: cards and picture frames carry photographs. A card grows, rises and reveals its description on hover or focus. */
+.district-cards { align-items: end; min-height: 290px; }   /* the row is as tall as a grown card, so a card growing on hover never moves the content below */
+.district-card { min-height: 240px; overflow: hidden; isolation: isolate; border: 0; background: var(--forest-900); color: #fff; transform-origin: center bottom; transition: transform .3s var(--ease), box-shadow .3s ease, min-height .3s var(--ease); }
+.district-card-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.district-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(3, 17, 12, .5) 0%, rgba(3, 17, 12, .35) 35%, rgba(3, 17, 12, .88) 100%); transition: background-color .3s ease; }
+.district-card-tag { color: rgba(255, 255, 255, .86); }
+.district-card h3 { color: #fff; }
+.district-card:hover, .district-card:focus-visible { z-index: 2; background: var(--forest-900); border-color: transparent; color: #fff; transform: translateY(-8px) scale(1.03); box-shadow: 0 22px 44px rgba(3, 17, 12, .32); }
+.district-card:hover::after, .district-card:focus-visible::after { background-color: rgba(3, 17, 12, .45); }
+.district-card:hover .district-card-img, .district-card:focus-visible .district-card-img { transform: scale(1.05); }
+.district-card:hover .district-card-tag, .district-card:focus-visible .district-card-tag { color: rgba(255, 255, 255, .86); }
+.district-picture-frame.has-photo { position: relative; border: 0; background: var(--surface-alt); overflow: hidden; }
+.district-picture-frame.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .district-card:hover, .district-card:focus-visible { min-height: 290px; } }
+@media (max-width: 767px) { .district-cards { align-items: stretch; min-height: 0; } .district-card { min-height: 170px; padding: 52px 20px 20px; } }
+@media (hover: none) { .district-cards { align-items: stretch; min-height: 0; } .district-card:hover { transform: none; box-shadow: none; } .district-card:hover .district-card-img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .district-card, .district-card-img { transition: none; } .district-card:hover, .district-card:focus-visible { transform: none; } .district-card:hover .district-card-img, .district-card:focus-visible .district-card-img { transform: none; } }
+
+/* district pictures: images only. The watermark (emblem and a "placeholder image" line) appears on hover or keyboard focus. */
+.district-picture-frame.has-photo > img { transition: transform .5s var(--ease); }
+.district-picture-mark { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(3, 17, 12, .46); color: #fff; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.district-picture-frame.has-photo .district-picture-mark img { position: static; width: auto; height: 42%; object-fit: contain; opacity: .9; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .45)); }
+.district-picture-mark span { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.district-picture-frame.has-photo:hover .district-picture-mark, .district-picture-frame.has-photo:focus-visible .district-picture-mark { opacity: 1; }
+.district-picture-frame.has-photo:hover > img, .district-picture-frame.has-photo:focus-visible > img { transform: scale(1.04); }
+.district-picture-frame.has-photo:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .district-picture-frame.has-photo > img, .district-picture-mark { transition: none; } .district-picture-frame.has-photo:hover > img, .district-picture-frame.has-photo:focus-visible > img { transform: none; } }
+
+/* district pictures: the hover watermark is a caption strip along the bottom edge: a brief description and the photographer credit, in small type */
+.district-picture-mark { inset: auto 0 0 0; display: block; padding: 44px 16px 14px; background: linear-gradient(180deg, transparent, rgba(3, 17, 12, .86) 62%); text-align: left; transform: translateY(8px); transition: opacity .3s ease, transform .3s var(--ease); }
+.district-picture-mark p { margin: 0; font-size: .8125rem; line-height: 1.45; font-weight: 500; color: #fff; }
+.district-picture-mark .district-picture-credit { margin-top: 2px; font: 400 .6875rem/1.5 var(--mono); color: rgba(255, 255, 255, .82); }
+.district-picture-frame.has-photo:hover .district-picture-mark, .district-picture-frame.has-photo:focus-visible .district-picture-mark { transform: none; }
+@media (prefers-reduced-motion: reduce) { .district-picture-mark { transform: none; } }
+
+/* ---------- district pages on phones (≤767px): cards and pictures sit in one horizontal row that scrolls sideways.
+   Each card keeps the wide 7:4 shape it has on desktop; each picture keeps 4:3. Type and spacing use the phone tokens. ---------- */
+@media (max-width: 767px) {
+  .district-cards, .district-pictures {
+    display: flex; grid-template-columns: none; align-items: stretch; gap: 12px; min-height: 0;
+    margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 14px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .district-cards::-webkit-scrollbar, .district-pictures::-webkit-scrollbar { display: none; }
+  .district-cards { margin-top: 24px; }
+  .district-cards > li, .district-pictures > li { flex: 0 0 86%; scroll-snap-align: start; }
+  .district-card { aspect-ratio: 7 / 4; min-height: 0; padding: 14px 16px; }
+  .district-card:hover, .district-card:focus-visible { min-height: 0; transform: none; box-shadow: none; }
+  .district-card-tag { top: 14px; left: 16px; }
+  .district-card h3 { font-size: var(--fs-h3); line-height: 1.2; }
+  .district-card-detail, .district-card:hover .district-card-detail, .district-card:focus-visible .district-card-detail { max-height: none; margin-top: 6px; opacity: 1; font-size: .8125rem; line-height: 1.45; }
+  .district-card:hover .district-card-img, .district-card:focus-visible .district-card-img { transform: none; }
+  .district-jump button { min-height: 48px; }
+  .district-jump { margin-top: 8px; }
+  .district-section .section-intro { max-width: none; }
+  .district-topic .lead { font-size: var(--fs-lead); }
 }

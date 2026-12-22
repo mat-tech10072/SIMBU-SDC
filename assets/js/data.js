@@ -238,6 +238,58 @@ window.SSDC_DATA = {
   province: {
     summary: 'Simbu (also spelt Chimbu) is a highlands province of Papua New Guinea. Its capital is Kundiawa, and Mount Wilhelm, the country’s highest peak, rises on its northern boundary.',
     districts: ['Chuave', 'Gumine', 'Karimui-Nomane', 'Kerowagi', 'Kundiawa-Gembogl', 'Sinasina-Yonggomugl'],
+    /* One profile page per district. Only the district's position within the province is stated, from public
+       geographic reference. Economic, resource, investment, infrastructure and project content is not written here:
+       it is shown on each page as awaiting approved material. */
+    districtPages: [
+      { slug: 'chuave', name: 'Chuave', summary: 'In the east of Simbu Province, on the boundary with Eastern Highlands Province. The Highlands Highway passes through the district.' },
+      { slug: 'gumine', name: 'Gumine', summary: 'South of Kundiawa, in the central part of Simbu Province.' },
+      { slug: 'karimui-nomane', name: 'Karimui-Nomane', summary: 'The southernmost district of Simbu Province and its largest by area, at lower altitude than the rest of the province, with extensive forest and limited road access.' },
+      { slug: 'kerowagi', name: 'Kerowagi', summary: 'In the west of Simbu Province, on the boundary with Jiwaka Province. The Highlands Highway passes through the district.' },
+      { slug: 'kundiawa-gembogl', name: 'Kundiawa-Gembogl', summary: 'Includes Kundiawa, the provincial capital, and the Gembogl area on the approach to Mount Wilhelm, the country’s highest peak.' },
+      { slug: 'sinasina-yonggomugl', name: 'Sinasina-Yonggomugl', summary: 'In the centre of Simbu Province, between Kundiawa and Chuave. The Highlands Highway passes through the district.' }
+    ],
+    /* Each section carries placeholder cards: a title that names a sub-topic and a description of what the card will
+       hold. They state no facts about any district. */
+    districtTopics: [
+      { id: 'geography', title: 'Geographical features', text: 'Terrain, altitude, rivers and landmarks of the district.', cards: [
+        ['Terrain and altitude', 'Will describe the lie of the land and the range of altitude across the district.', 'assets/sitemap-hero.jpg'],
+        ['Rivers and catchments', 'Will name the main rivers and the areas they drain.', 'assets/nera-fall.jpeg'],
+        ['Landmarks', 'Will present the peaks, valleys and other features the district is known for.', 'assets/tourism-hero.jpg']
+      ] },
+      { id: 'economy', title: 'Economic potential', text: 'The district’s main economic activities and where growth could come from.', cards: [
+        ['Agriculture', 'Will cover the crops and livestock the district produces and their scope to grow.', 'assets/agribusiness-hero.jpg'],
+        ['Trade and markets', 'Will describe local markets and how goods reach buyers.', 'assets/companies-hero-2.jpg'],
+        ['Enterprise and jobs', 'Will set out business activity and the employment it could support.', 'assets/projects-hero.jpg']
+      ] },
+      { id: 'resources', title: 'Natural resources', text: 'Land, water, forest and mineral resources, as recorded in approved sources.', cards: [
+        ['Land', 'Will describe how land is used and what it is suited to.', 'assets/agribusiness-hero.jpg'],
+        ['Water', 'Will cover rivers, springs and their potential uses.', 'assets/nera-fall.jpeg'],
+        ['Forest and minerals', 'Will list forest and mineral resources recorded in approved sources.', 'assets/sitemap-hero.jpg']
+      ] },
+      { id: 'investment', title: 'Investment opportunities', text: 'Opportunities open to investors and development partners, and the partnership routes available.', cards: [
+        ['Priority opportunities', 'Will present the opportunities approved for promotion in the district.', 'assets/investor-hero.jpg'],
+        ['Partnership routes', 'Will explain how a partner can take part alongside SSDC.', 'assets/companies-hero-2.jpg'],
+        ['Support for investors', 'Will describe the help available to investors and who to contact.', 'assets/contact-hero.jpg']
+      ] },
+      { id: 'infrastructure', title: 'Existing infrastructure', text: 'Roads, airstrips, power, water, communications and public facilities.', cards: [
+        ['Roads and transport', 'Will describe road access, airstrips and transport links.', 'assets/infrastructure-hero.jpg'],
+        ['Power and water', 'Will cover electricity and water supply in the district.', 'assets/sirox-hero.jpg'],
+        ['Communications and public facilities', 'Will cover mobile and internet coverage, health facilities and schools.', 'assets/contact-hero.jpg']
+      ] },
+      { id: 'projects', title: 'Prospective development projects', text: 'Approved projects planned for the district, linked to the project pipeline.', cards: [
+        ['Near-term projects', 'Will list projects approved to start first.', 'assets/projects-hero.jpg'],
+        ['Projects in feasibility', 'Will list projects being studied before a decision.', 'assets/resources-hero.jpg'],
+        ['Longer-term proposals', 'Will list ideas put forward for later consideration.', 'assets/sitemap-hero.jpg']
+      ] }
+    ],
+    /* Stand-in photographs reused from other pages until district photographs are supplied. They do not show the district. */
+    districtPictures: [
+      ['Landscape', 'assets/nera-fall.jpeg', 'Nera Fall waterfall. Stand-in image, not of this district.', 'Photograph: owner-supplied. Credit to be confirmed.'],
+      ['People and communities', 'assets/tourism-hero.jpg', 'Traditional dress. Stand-in image, not of this district.', 'Photograph: © Nondiyei Photography. Permission to be confirmed.'],
+      ['Infrastructure and enterprise', 'assets/infrastructure-hero.jpg', 'Construction work. Stand-in image, not of this district.', 'Photograph: credit to be confirmed.']
+    ],
+    districtSource: 'Location summary from public geographic reference. Verify against the business plan and provincial sources before publication.',
     source: 'Public geographic reference. Verify against the business plan and provincial sources before publication.'
   },
 
