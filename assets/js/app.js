@@ -734,7 +734,7 @@
     return {
       title: 'Sectors of Focus', section: 'sectors',
       html: masthead({ eyebrow: 'Sectors and Projects', title: 'Sectors of focus', lead: 'Where SSDC is concentrating first, and where it may look next.', crumbs: [{ label: 'Sectors and Projects', path: '/sectors-projects' }, { label: 'Sectors of Focus' }] }) +
-        focus.map((s) => section('<div class="split split-media"><div class="split-media-img art-frame">' + art('energy') + '</div><div>' +
+        focus.map((s) => section('<div class="split split-media"><div class="split-media-img art-frame has-photo">' + photo('art-frame-img', '', 'center 50%', COMPANY_HERO['sirox-energy']) + '</div><div>' +
           head({ eyebrow: 'Focus sector', title: esc(s.title) + '.', intro: esc(s.summary) }) + '<p>' + esc(s.detail) + '</p>' +
           '<h3 class="subhead">Related companies</h3><ul class="link-list">' + Q.sectorCompanies(s.id).map((c) => '<li>' + textLink(c.displayName, companyPath(c)) + '</li>').join('') + '</ul>' +
           '<h3 class="subhead">Related projects</h3>' + (Q.sectorProjects(s.id).length ? '<ul class="link-list">' + Q.sectorProjects(s.id).map((p) => '<li>' + textLink(p.title, '/sectors-projects/projects/' + p.slug) + '</li>').join('') + '</ul>' : '<p>No projects have been published yet.</p>') +
